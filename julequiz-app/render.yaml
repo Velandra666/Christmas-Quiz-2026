@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: julequiz-songdalen
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: julequiz-db
+          property: connectionString
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+
+databases:
+  - name: julequiz-db
+    plan: free
+    region: frankfurt
+    databaseName: julequiz
+    user: julequiz
+    ipAllowList: []

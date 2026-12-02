@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Julequiz resultater</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color: #23201c; background: #fff; }
+  main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-family: Georgia, serif; color: #b3202a; margin: 0 0 6px; }
+  .sub { color: #6b645b; margin: 0 0 22px; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .stat { border: 1px solid #e4d9c6; border-radius: 10px; padding: 12px 16px; min-width: 150px; }
+  .stat b { display: block; font-size: 26px; color: #1f5c3a; }
+  .stat span { font-size: 13px; color: #6b645b; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 26px; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eadfcd; }
+  th { background: #f6f1e7; font-size: 13px; color: #6b645b; }
+  tr.top td { background: #e6f3ea; font-weight: 600; }
+  .btn { display: inline-block; text-decoration: none; cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: 600; }
+  .btn-green { background: #1f5c3a; color: #fff; }
+  .btn-red { background: #b3202a; color: #fff; }
+  .danger { border: 1px solid #f0c9c9; background: #fdf5f5; border-radius: 10px; padding: 16px; margin-top: 30px; }
+  .danger input { padding: 9px 10px; border: 1px solid #d9cdb8; border-radius: 8px; font-size: 15px; margin-right: 8px; }
+  .notice { background: #e6f3ea; border-left: 5px solid #1f5c3a; padding: 10px 14px; border-radius: 8px; margin-bottom: 18px; }
+  .empty { color: #6b645b; padding: 20px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Julequiz for Songdalen: resultater</h1>
+  <p class="sub">
+    Sortert etter flest poeng, deretter kortest tid brukt.
+    {% if closes %}Quizen stenger {{ closes }}{% if closed %} (stengt){% endif %}.{% else %}Ingen stengetid er satt.{% endif %}
+  </p>
+
+  {% if deleted %}<div class="notice">Alle deltakere og svar er slettet.</div>{% endif %}
+
+  <div class="stats">
+    <div class="stat"><b>{{ rows|length }}</b><span>har levert</span></div>
+    <div class="stat"><b>{{ unfinished }}</b><span>har startet, ikke levert</span></div>
+    <div class="stat"><b>{{ top if top is not none else "-" }}{% if top is not none %} / {{ total }}{% endif %}</b><span>beste resultat</span></div>
+  </div>
+
+  {% if rows %}
+  <table>
+    <thead><tr><th>Plass</th><th>Navn</th><th>Kontakt</th><th>Poeng</th><th>Tid brukt</th><th>Levert</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'top' if r.score == top }}">
+        <td>{{ r.place }}.</td><td>{{ r.name }}</td><td>{{ r.contact }}</td>
+        <td>{{ r.score }} / {{ total }}</td><td>{{ r.duration }}</td><td>{{ r.finished }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Ingen har levert ennå.</p>
+  {% endif %}
+
+  <a class="btn btn-green" href="{{ url_for('admin_export') }}">Last ned som CSV</a>
+
+  <div class="danger">
+    <p><b>Slett alle data</b><br>Når årets vinner er annonsert, kan du slette alle navn, kontaktopplysninger og svar, slik deltakerne er lovet. Da er alt klart til neste års julequiz. Skriv SLETT for å bekrefte.</p>
+    <form method="post" action="{{ url_for('admin_delete_all') }}">
+      <input name="confirm" autocomplete="off" placeholder="SLETT">
+      <button class="btn btn-red" type="submit">Slett alt</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

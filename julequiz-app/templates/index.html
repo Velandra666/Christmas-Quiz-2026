@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Julequiz for Songdalen</title>
+<style>
+  .jq, .jq * { box-sizing: border-box; }
+  .jq {
+    --red: #b3202a; --red-dark: #8a1820; --green: #1f5c3a; --green-dark: #163f29;
+    --gold: #d4a017; --cream: #fbf7f0; --ink: #23201c; --muted: #6b645b;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink); background: var(--cream);
+    position: relative; overflow: hidden; border-radius: 14px;
+    max-width: 1100px; margin: 0 auto; min-height: 640px;
+  }
+  .jq-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .jq-wrap { position: relative; z-index: 1; padding: 28px 22px 34px; }
+  .jq-lang { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
+  .jq-lang button { cursor: pointer; border: 1px solid #d9cdb8; background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
+  .jq-lang button.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .jq-head { text-align: center; margin-bottom: 18px; }
+  .jq-head h1 { font-family: Georgia, "Times New Roman", serif; color: var(--red); font-size: clamp(30px, 5vw, 48px); margin: 0 0 4px; letter-spacing: .5px; }
+  .jq-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .jq-garland { height: 10px; margin: 14px auto 0; max-width: 420px; border-radius: 6px;
+    background: repeating-linear-gradient(90deg, var(--red) 0 22px, var(--green) 22px 44px, var(--gold) 44px 66px); }
+
+  .jq-card { background: #fff; border: 1px solid #eadfcd; border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(60,40,20,.08); }
+  .jq-start { max-width: 620px; margin: 0 auto; }
+  .jq-start h2, .jq-end h2 { margin: 0 0 8px; font-family: Georgia, serif; }
+  .jq-start h2 { color: var(--green); }
+  .jq-start p { margin: 0 0 14px; line-height: 1.5; }
+  .jq-field { display: block; margin: 0 0 12px; }
+  .jq-field span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+  .jq-field input { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid #d9cdb8; border-radius: 8px; }
+  .jq-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--muted); margin: 6px 0 16px; }
+  .jq-check input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .jq-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 6px 0 16px; }
+  .jq-legend b { color: var(--gold); }
+  .jq-error { color: var(--red-dark); background: #fbeaea; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 15px; }
+  .jq-btn { cursor: pointer; border: none; border-radius: 10px; padding: 12px 20px; font-size: 16px; font-weight: 600; }
+  .jq-btn:disabled { opacity: .6; cursor: default; }
+  .jq-btn-primary { background: var(--red); color: #fff; }
+  .jq-btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+  .jq-btn-ghost { background: #f1ebe0; color: var(--ink); }
+  .jq-btn-ghost:hover { background: #e7dece; }
+  .jq-btn-small { padding: 8px 12px; font-size: 14px; }
+  .jq-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .jq-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  .jq-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 18px; }
+  .jq-score { background: #fff; border: 2px solid #eadfcd; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 15px; }
+  .jq-score span { color: var(--red); margin-left: 6px; }
+
+  .jq-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .jq-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 480px) { .jq-grid { grid-template-columns: repeat(3, 1fr); } .jq-wrap { padding: 20px 12px; } }
+  .jq-door { aspect-ratio: 1 / 1; border: none; border-radius: 12px; cursor: pointer; position: relative;
+    color: #fff; font-family: Georgia, serif; font-size: clamp(26px, 4vw, 40px); font-weight: 700;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.15); transition: transform .15s; }
+  .jq-door:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); }
+  .jq-door.c0 { background: var(--red); } .jq-door.c1 { background: var(--green); } .jq-door.c2 { background: #9c6b1e; }
+  .jq-door .jq-stars { position: absolute; bottom: 6px; left: 0; right: 0; font-size: 12px; color: var(--gold); letter-spacing: 2px; }
+  .jq-door:disabled { cursor: default; font-size: 14px; font-family: inherit; }
+  .jq-door.right { background: #e6f3ea; color: var(--green-dark); box-shadow: inset 0 0 0 3px var(--green); }
+  .jq-door.wrong { background: #fbeaea; color: var(--red-dark); box-shadow: inset 0 0 0 3px var(--red); }
+  .jq-door .jq-mark { display: block; font-size: 26px; line-height: 1; margin-bottom: 4px; }
+
+  .jq-modal { position: absolute; inset: 0; background: rgba(35,25,15,.55); display: none; align-items: center; justify-content: center; z-index: 5; padding: 16px; }
+  .jq-modal.open { display: flex; }
+  .jq-q { max-width: 640px; width: 100%; max-height: 100%; overflow: auto; }
+  .jq-q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--muted); gap: 8px; }
+  .jq-cat { background: #f1ebe0; border-radius: 999px; padding: 4px 10px; font-weight: 600; color: var(--green); }
+  .jq-q h3 { font-family: Georgia, serif; font-size: clamp(20px, 3vw, 26px); margin: 6px 0 16px; line-height: 1.3; }
+  .jq-opts { display: grid; gap: 10px; }
+  .jq-opt { text-align: left; padding: 14px 16px; font-size: 17px; border-radius: 10px; border: 2px solid #e4d9c6; background: #fffdf9; cursor: pointer; color: var(--ink); }
+  .jq-opt:hover:not(:disabled) { border-color: var(--gold); background: #fff8e6; }
+  .jq-opt:disabled { cursor: default; }
+  .jq-opt.right { border-color: var(--green); background: #e6f3ea; font-weight: 600; }
+  .jq-opt.wrong { border-color: var(--red); background: #fbeaea; }
+  .jq-opt .jq-letter { display: inline-block; width: 26px; font-weight: 700; color: var(--red); }
+  .jq-feedback { margin-top: 16px; padding: 14px 16px; border-radius: 10px; display: none; line-height: 1.5; }
+  .jq-feedback.show { display: block; }
+  .jq-feedback.ok { background: #e6f3ea; border-left: 5px solid var(--green); }
+  .jq-feedback.no { background: #fbeaea; border-left: 5px solid var(--red); }
+  .jq-feedback.wait { background: #f6f1e7; border-left: 5px solid var(--gold); }
+  .jq-feedback strong { display: block; margin-bottom: 4px; }
+  .jq-q-foot { margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px; }
+
+  .jq-end { max-width: 620px; margin: 0 auto; text-align: center; }
+  .jq-end h2 { color: var(--red); font-size: 34px; }
+  .jq-end p { line-height: 1.55; }
+  .jq-big { font-family: Georgia, serif; font-size: 56px; color: var(--green); font-weight: 700; margin: 10px 0; }
+  .jq-hidden { display: none !important; }
+  .jq-foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+</style>
+</head>
+<body style="margin:0;padding:16px;background:#f3ece0;">
+
+<div class="jq" id="jq">
+  <canvas class="jq-snow" id="jq-snow"></canvas>
+  <div class="jq-wrap">
+    <div class="jq-lang" role="group" aria-label="Språk / Language">
+      <button type="button" data-lang="nb">Norsk</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+
+    <header class="jq-head">
+      <h1 data-t="title"></h1>
+      <p data-t="subtitle"></p>
+      <div class="jq-garland"></div>
+    </header>
+
+    <section id="jq-loading" class="jq-card jq-start">
+      <p data-t="loading"></p>
+    </section>
+
+    <section id="jq-start" class="jq-card jq-start jq-hidden">
+      <h2 data-t="welcome"></h2>
+      <p data-t="intro"></p>
+      <div class="jq-legend">
+        <span><b>★</b> <span data-t="lvl1long"></span></span>
+        <span><b>★★</b> <span data-t="lvl2"></span></span>
+        <span><b>★★★</b> <span data-t="lvl3"></span></span>
+      </div>
+      <div id="jq-start-error" class="jq-error jq-hidden"></div>
+      <label class="jq-field"><span data-t="nameLabel"></span><input id="jq-name" type="text" maxlength="60" autocomplete="name" data-ph="namePh"></label>
+      <label class="jq-field"><span data-t="contactLabel"></span><input id="jq-contact" type="text" maxlength="100" autocomplete="email" data-ph="contactPh"></label>
+      <label class="jq-check"><input id="jq-consent" type="checkbox"><span data-t="consent"></span></label>
+      <button class="jq-btn jq-btn-primary" id="jq-go" data-t="start"></button>
+      <p class="jq-note" data-t="resumeNote"></p>
+    </section>
+
+    <section id="jq-game" class="jq-hidden">
+      <div class="jq-bar" id="jq-bar"></div>
+      <div class="jq-grid" id="jq-grid"></div>
+      <div class="jq-row" style="justify-content:center;margin-top:20px;">
+        <button class="jq-btn jq-btn-ghost jq-btn-small" id="jq-finish" data-t="finish"></button>
+      </div>
+    </section>
+
+    <section id="jq-end" class="jq-card jq-end jq-hidden">
+      <h2 id="jq-end-title"></h2>
+      <div class="jq-big" id="jq-end-score"></div>
+      <p id="jq-end-text"></p>
+      <button class="jq-btn jq-btn-primary jq-hidden" id="jq-retry" data-t="retry"></button>
+    </section>
+
+    <p class="jq-foot"><span data-t="title"></span> · <span data-t="foot"></span></p>
+  </div>
+
+  <div class="jq-modal" id="jq-modal">
+    <div class="jq-card jq-q">
+      <div class="jq-q-top">
+        <span class="jq-cat" id="jq-cat"></span>
+        <span id="jq-meta"></span>
+      </div>
+      <h3 id="jq-question"></h3>
+      <div class="jq-opts" id="jq-opts"></div>
+      <div class="jq-feedback" id="jq-feedback"></div>
+      <div class="jq-q-foot">
+        <button class="jq-btn jq-btn-primary jq-hidden" id="jq-close" data-t="close"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var QUESTIONS = {{ questions|tojson }};
+  var CLOSED = {{ 'true' if closed else 'false' }};
+  var STORE_KEY = "julequiz-songdalen-2026";
+  var LANG_KEY = "julequiz-songdalen-lang";
+
+  var T = {
+    nb: {
+      title: "Julequiz for Songdalen",
+      subtitle: "24 luker, 24 spørsmål om jul og om bygda vår",
+      loading: "Laster julequizen ...",
+      welcome: "Velkommen til julequiz!",
+      intro: "Åpne lukene i den rekkefølgen du vil, og svar på spørsmålet bak hver luke. Du kan delta alene eller som familie. Hver person eller familie kan levere én gang. Svarene lagres underveis, så du kan ta en pause og fortsette senere. Det er ingen premier, julequizen er bare for moro skyld. Men hvert år kårer vi en vinner, bare for gøy!",
+      lvl1long: "Lett (fint for barna)", lvl1: "Lett", lvl2: "Middels", lvl3: "Vanskelig",
+      nameLabel: "Navn (person eller familie)", namePh: "F.eks. Familien Hansen",
+      contactLabel: "E-post eller mobilnummer", contactPh: "Slik at du bare deltar én gang og kan fortsette senere",
+      consent: "Jeg godtar at navn og kontaktinformasjon lagres. Kontaktinformasjonen brukes bare til å sikre at hver person eller familie deltar én gang, og vises aldri offentlig. Navnet til årets vinner kan bli annonsert. Opplysningene slettes når årets julequiz er ferdig.",
+      start: "Start quizen", wait: "Et øyeblikk ...",
+      resumeNote: "Har du startet på en annen enhet? Skriv inn samme e-post eller mobilnummer, så fortsetter du der du slapp.",
+      finish: "Lever svarene nå", close: "Lukk luka", retry: "Prøv igjen",
+      foot: "God jul og godt nytt år!",
+      points: "Poeng", opened: "Åpnet", of: "av", door: "Luke",
+      checking: "Sjekker svaret ...", right: "Riktig! 🎄", wrong: "Ikke helt riktig. Svaret er: ",
+      error: "Noe gikk galt", tryAgain: "Prøv igjen.",
+      noConn: "Fikk ikke kontakt", noConnAnswer: "Sjekk internettforbindelsen og velg svaret på nytt.",
+      noConnStart: "Fikk ikke kontakt med quizen. Sjekk internettforbindelsen og prøv igjen.",
+      confirmLeft: "Du har {n} luker igjen. Uåpnede luker teller som feil svar. Vil du levere nå?",
+      sending: "Sender inn ...", sendingText: "Vent litt mens svarene dine registreres.",
+      thanks: "Takk for at du deltok!", thanksText: "Svarene dine er registrert. Det er ingen premier, men årets vinner blir annonsert når julequizen er avsluttet. God jul!",
+      notSentText: "Svarene ble ikke sendt. Sjekk internettforbindelsen og prøv igjen.",
+      closedTitle: "Julequizen er stengt", closedText: "Takk til alle som var med! Årets vinner blir annonsert. God jul og godt nytt år!"
+    },
+    en: {
+      title: "Christmas Quiz for Songdalen",
+      subtitle: "24 doors, 24 questions about Christmas and our village",
+      loading: "Loading the Christmas quiz ...",
+      welcome: "Welcome to the Christmas quiz!",
+      intro: "Open the doors in any order you like and answer the question behind each one. You can take part on your own or as a family. Each person or family can submit once. Your answers are saved as you go, so you can take a break and continue later. There are no prizes, the quiz is just for fun. But every year we announce a winner, just for the fun of it!",
+      lvl1long: "Easy (good for children)", lvl1: "Easy", lvl2: "Medium", lvl3: "Hard",
+      nameLabel: "Name (person or family)", namePh: "E.g. The Hansen family",
+      contactLabel: "Email or mobile number", contactPh: "So you only enter once and can continue later",
+      consent: "I agree that my name and contact details are stored. The contact details are used only to make sure each person or family takes part once, and are never shown publicly. The name of this year's winner may be announced. The details are deleted when this year's quiz is over.",
+      start: "Start the quiz", wait: "One moment ...",
+      resumeNote: "Started on another device? Enter the same email or mobile number and you will carry on where you left off.",
+      finish: "Submit my answers now", close: "Close the door", retry: "Try again",
+      foot: "Merry Christmas and a Happy New Year!",
+      points: "Points", opened: "Opened", of: "of", door: "Door",
+      checking: "Checking your answer ...", right: "Correct! 🎄", wrong: "Not quite. The answer is: ",
+      error: "Something went wrong", tryAgain: "Please try again.",
+      noConn: "No connection", noConnAnswer: "Check your internet connection and choose your answer again.",
+      noConnStart: "Could not reach the quiz. Check your internet connection and try again.",
+      confirmLeft: "You have {n} doors left. Unopened doors count as wrong answers. Do you want to submit now?",
+      sending: "Submitting ...", sendingText: "Please wait while your answers are registered.",
+      thanks: "Thank you for taking part!", thanksText: "Your answers have been registered. There are no prizes, but this year's winner will be announced when the Christmas quiz has closed. Merry Christmas!",
+      notSentText: "Your answers were not sent. Check your internet connection and try again.",
+      closedTitle: "The Christmas quiz is closed", closedText: "Thank you to everyone who took part! This year's winner will be announced. Merry Christmas and a Happy New Year!"
+    }
+  };
+
+  var QBYID = {};
+  QUESTIONS.forEach(function (q) { QBYID[q.id] = q; });
+  var LETTERS = ["A", "B", "C", "D"];
+  var STARS = ["", "★", "★★", "★★★"];
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = "nb", local = null, session = null, current = null, endState = null, startBusy = false;
+
+  function t(key) { return T[lang][key]; }
+  function lvlName(l) { return t("lvl" + l); }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function store(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+  function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function saveLocal() { store(STORE_KEY, JSON.stringify(local)); }
+  function loadLocal() { try { return JSON.parse(read(STORE_KEY) || "null"); } catch (e) { return null; } }
+  function api(path, body) {
+    body = body || {}; body.lang = lang;
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function show(id) {
+    ["jq-loading", "jq-start", "jq-game", "jq-end"].forEach(function (s) { $(s).classList.toggle("jq-hidden", s !== id); });
+    setTimeout(sizeSnow, 0);
+  }
+  function score() { var s = 0; for (var k in session.answered) if (session.answered[k].correct) s++; return s; }
+  function answeredCount() { return Object.keys(session.answered).length; }
+  function startError(msg) { var e = $("jq-start-error"); e.textContent = msg || ""; e.classList.toggle("jq-hidden", !msg); }
+  function optionText(q, code) { for (var i = 0; i < q.options.length; i++) if (q.options[i].code === code) return q.options[i][lang]; return ""; }
+
+  function setLang(l) {
+    lang = l === "en" ? "en" : "nb";
+    store(LANG_KEY, lang);
+    document.documentElement.lang = lang === "en" ? "en" : "nb";
+    document.title = t("title");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ph]"), function (el) { el.placeholder = t(el.getAttribute("data-ph")); });
+    Array.prototype.forEach.call(document.querySelectorAll(".jq-lang button"), function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === lang); });
+    if (startBusy) $("jq-go").textContent = t("wait");
+    startError("");
+    if (session && !$("jq-game").classList.contains("jq-hidden")) { renderBar(); renderGrid(); }
+    if (current && $("jq-modal").classList.contains("open")) renderModal();
+    if (endState) renderEnd();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".jq-lang button"), function (b) {
+    b.onclick = function () { setLang(b.getAttribute("data-lang")); };
+  });
+
+  function ensureLayout(token) {
+    if (!local || local.token !== token || !local.doors || local.doors.length !== QUESTIONS.length ||
+        local.doors.some(function (id) { return !QBYID[id]; })) {
+      var doors = shuffle(QUESTIONS.map(function (q) { return q.id; }));
+      local = { token: token, doors: doors, grid: shuffle(doors.map(function (_, i) { return i; })) };
+      saveLocal();
+    }
+  }
+  function beginSession(res) {
+    session = res;
+    ensureLayout(res.token);
+    if (res.finished) return endScreen({ kind: "thanks", score: res.score, total: res.total });
+    endState = null;
+    show("jq-game"); renderBar(); renderGrid();
+  }
+
+  $("jq-go").onclick = function () {
+    var btn = $("jq-go");
+    startBusy = true; btn.disabled = true; btn.textContent = t("wait");
+    startError("");
+    api("/api/start", { name: $("jq-name").value, contact: $("jq-contact").value, consent: $("jq-consent").checked })
+      .then(function (res) {
+        if (!res.ok) { startError(res.message); return; }
+        beginSession(res);
+      })
+      .catch(function () { startError(t("noConnStart")); })
+      .then(function () { startBusy = false; btn.disabled = false; btn.textContent = t("start"); });
+  };
+
+  function renderBar() {
+    $("jq-bar").innerHTML =
+      '<div class="jq-score">' + esc(session.name) + '</div>' +
+      '<div class="jq-score">' + t("points") + '<span>' + score() + '</span></div>' +
+      '<div class="jq-score">' + t("opened") + '<span>' + answeredCount() + ' ' + t("of") + ' ' + QUESTIONS.length + '</span></div>';
+  }
+  function renderGrid() {
+    $("jq-grid").innerHTML = local.grid.map(function (n) {
+      var qid = local.doors[n], q = QBYID[qid], st = session.answered[qid];
+      if (st) return '<button class="jq-door ' + (st.correct ? "right" : "wrong") + '" disabled><span class="jq-mark">' + (st.correct ? "✓" : "✗") + '</span>' + t("door") + ' ' + (n + 1) + '</button>';
+      return '<button class="jq-door c' + (n % 3) + '" data-n="' + n + '" aria-label="' + t("door") + ' ' + (n + 1) + ', ' + lvlName(q.lvl) + '">' + (n + 1) +
+        '<span class="jq-stars">' + STARS[q.lvl] + '</span></button>';
+    }).join("");
+    Array.prototype.forEach.call($("jq-grid").querySelectorAll("button[data-n]"), function (b) {
+      b.onclick = function () { openDoor(+b.getAttribute("data-n")); };
+    });
+  }
+  function feedback(kind, html) {
+    var fb = $("jq-feedback");
+    fb.className = "jq-feedback" + (kind ? " show " + kind : "");
+    fb.innerHTML = html || "";
+  }
+  function openDoor(n) {
+    current = { n: n, q: QBYID[local.doors[n]], busy: false, msg: null };
+    renderModal();
+    $("jq-modal").classList.add("open");
+  }
+  function renderModal() {
+    var q = current.q, st = session.answered[q.id];
+    $("jq-cat").textContent = q.cat[lang];
+    $("jq-meta").textContent = t("door") + " " + (current.n + 1) + " · " + STARS[q.lvl] + " " + lvlName(q.lvl);
+    $("jq-question").textContent = q.q[lang];
+    $("jq-opts").innerHTML = q.options.map(function (o, i) {
+      var cls = "";
+      if (st && o.code === st.answer) cls = " right";
+      else if (st && o.code === st.choice) cls = " wrong";
+      return '<button class="jq-opt' + cls + '" data-c="' + esc(o.code) + '"' + (st || current.busy ? " disabled" : "") + '><span class="jq-letter">' + LETTERS[i] + '</span>' + esc(o[lang]) + '</button>';
+    }).join("");
+    Array.prototype.forEach.call($("jq-opts").querySelectorAll(".jq-opt"), function (b) { b.onclick = function () { answer(b.getAttribute("data-c")); }; });
+    if (st) {
+      feedback(st.correct ? "ok" : "no", "<strong>" + (st.correct ? t("right") : t("wrong") + esc(optionText(q, st.answer))) + "</strong>" + esc(st.fact[lang]));
+      $("jq-close").classList.remove("jq-hidden");
+    } else if (current.busy) {
+      feedback("wait", "<strong>" + t("checking") + "</strong>");
+      $("jq-close").classList.add("jq-hidden");
+    } else if (current.msg) {
+      feedback("no", "<strong>" + t(current.msg.title) + "</strong>" + esc(current.msg.text || t(current.msg.textKey)));
+      $("jq-close").classList.add("jq-hidden");
+    } else {
+      feedback("");
+      $("jq-close").classList.add("jq-hidden");
+    }
+  }
+  function answer(code) {
+    if (current.busy || session.answered[current.q.id]) return;
+    current.busy = true; current.msg = null;
+    renderModal();
+    var req = current;
+    api("/api/answer", { token: session.token, qid: req.q.id, choice: code })
+      .then(function (res) {
+        req.busy = false;
+        if (!res.ok) {
+          if (res.code === "finished" || res.code === "closed") { $("jq-modal").classList.remove("open"); return finishFlow(); }
+          req.msg = { title: "error", text: res.message || t("tryAgain") };
+        } else {
+          session.answered[res.qid] = { choice: res.choice, correct: res.correct, answer: res.answer, fact: res.fact };
+        }
+        if (current === req) { renderModal(); if (res.ok) $("jq-close").focus(); }
+      })
+      .catch(function () {
+        req.busy = false;
+        req.msg = { title: "noConn", textKey: "noConnAnswer" };
+        if (current === req) renderModal();
+      });
+  }
+  $("jq-close").onclick = function () {
+    $("jq-modal").classList.remove("open");
+    current = null;
+    renderBar(); renderGrid();
+    if (answeredCount() === QUESTIONS.length) setTimeout(finishFlow, 300);
+  };
+  $("jq-finish").onclick = function () {
+    var left = QUESTIONS.length - answeredCount();
+    if (left > 0 && !window.confirm(t("confirmLeft").replace("{n}", left))) return;
+    finishFlow();
+  };
+
+  function endScreen(state) { endState = state; show("jq-end"); renderEnd(); }
+  function renderEnd() {
+    var s = endState, title = "", big = "", text = "", retry = false;
+    if (s.kind === "thanks") { title = t("thanks"); big = s.score + " / " + s.total; text = t("thanksText"); }
+    else if (s.kind === "sending") { title = t("sending"); text = t("sendingText"); }
+    else if (s.kind === "error") { title = t("error"); text = s.message || t("notSentText"); retry = true; }
+    else if (s.kind === "noconn") { title = t("noConn"); text = t("notSentText"); retry = true; }
+    else if (s.kind === "closed") { title = t("closedTitle"); text = t("closedText"); }
+    $("jq-end-title").textContent = title;
+    $("jq-end-score").textContent = big;
+    $("jq-end-text").textContent = text;
+    $("jq-retry").classList.toggle("jq-hidden", !retry);
+  }
+  function finishFlow() {
+    endScreen({ kind: "sending" });
+    api("/api/finish", { token: session.token })
+      .then(function (res) {
+        if (res.ok) endScreen({ kind: "thanks", score: res.score, total: res.total });
+        else endScreen({ kind: "error", message: res.message });
+      })
+      .catch(function () { endScreen({ kind: "noconn" }); });
+  }
+  $("jq-retry").onclick = finishFlow;
+
+  function boot() {
+    var saved = read(LANG_KEY);
+    var browser = (navigator.language || "").toLowerCase();
+    setLang(saved || (browser.indexOf("en") === 0 ? "en" : "nb"));
+    if (CLOSED) return endScreen({ kind: "closed" });
+    local = loadLocal();
+    if (!local || !local.token) return show("jq-start");
+    api("/api/resume", { token: local.token })
+      .then(function (res) { if (res.ok) beginSession(res); else show("jq-start"); })
+      .catch(function () { show("jq-start"); });
+  }
+
+  var cv = $("jq-snow"), ctx = cv.getContext("2d"), flakes = [];
+  function sizeSnow() { cv.width = $("jq").clientWidth; cv.height = $("jq").clientHeight; }
+  sizeSnow(); window.addEventListener("resize", sizeSnow);
+  for (var i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5, s: .2 + Math.random() * .6, d: Math.random() * 6 });
+  (function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "rgba(179,32,42,.14)";
+    flakes.forEach(function (f) {
+      f.y += f.s / cv.height * 2; f.d += .01;
+      if (f.y > 1) { f.y = 0; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc(f.x * cv.width + Math.sin(f.d) * 12, f.y * cv.height, f.r, 0, Math.PI * 2); ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  })();
+
+  boot();
+})();
+</script>
+</body>
+</html>
