@@ -3,3 +3,4 @@ gunicorn>=22
 SQLAlchemy>=2.0,<3
 psycopg[binary]>=3.2
 tzdata
+reportlab>=4.0

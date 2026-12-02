@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Julequiz for Songdalen</title>
+<meta name="description" content="Gratis julequiz for hele familien: 56 luker med spørsmål om jul, Songdalen og jul i Sør-Afrika. Spill hjemme på mobil eller PC, på norsk eller engelsk.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:site_name" content="Julequiz for Songdalen">
+<meta property="og:title" content="Julequiz for Songdalen 🎄">
+<meta property="og:description" content="56 luker med spørsmål om jul, Songdalen og jul i Sør-Afrika. Gratis, for hele familien, på norsk og engelsk. Klarer du å fange nissen?">
+<meta property="og:url" content="{{ base_url }}/">
+<meta property="og:image" content="{{ base_url }}/static/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Julequiz for Songdalen med juletre, julelys og snø">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#b3202a">
+<link rel="icon" type="image/png" href="{{ base_url }}/static/favicon.png">
+<link rel="apple-touch-icon" href="{{ base_url }}/static/apple-touch-icon.png">
 <style>
   .jq, .jq * { box-sizing: border-box; }
   .jq {
@@ -77,6 +93,9 @@
   .jq-head h1 { font-family: Georgia, "Times New Roman", serif; color: var(--title); font-size: clamp(30px, 5vw, 50px); margin: 0 0 4px; letter-spacing: .5px; text-shadow: 0 2px 0 rgba(255,255,255,.9), 0 4px 14px rgba(179,32,42,.18); transition: color .8s; }
   .jq.night .jq-head h1 { text-shadow: 0 0 18px rgba(255,120,130,.45), 0 2px 0 rgba(0,0,0,.4); }
   .jq-head p { margin: 0; color: var(--page-text); font-size: 16px; }
+  .jq-closes { display: inline-block; margin-top: 10px; padding: 5px 14px; border-radius: 999px; background: rgba(179,32,42,.1); color: var(--red); font-weight: 700; font-size: 14px; }
+  .jq.night .jq-closes { background: rgba(255,255,255,.12); color: #ffd7d9; }
+  .jq-diploma { display: inline-block; margin: 4px 0 14px; text-decoration: none; }
 
   .jq-card { background: #fff; border: 1px solid #eadfcd; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(60,40,20,.08); position: relative; }
   .jq-start, .jq-end { max-width: 640px; margin: 0 auto; }
@@ -266,6 +285,7 @@
     <header class="jq-head">
       <h1 data-t="title"></h1>
       <p data-t="subtitle"></p>
+      <span class="jq-closes jq-hidden" id="jq-closes"></span>
     </header>
 
     <section id="jq-loading" class="jq-card jq-start">
@@ -325,6 +345,7 @@
       <h2 id="jq-end-title"></h2>
       <div class="jq-big" id="jq-end-score"></div>
       <div class="jq-breakdown" id="jq-end-breakdown"></div>
+      <a class="jq-btn jq-btn-primary jq-diploma jq-hidden" id="jq-diploma" target="_blank" rel="noopener"></a>
       <p id="jq-end-text"></p>
       <button class="jq-btn jq-btn-primary jq-hidden" id="jq-retry" data-t="retry"></button>
     </section>
@@ -376,6 +397,7 @@
   var QUESTIONS = {{ questions|tojson }};
   var CLOSED = {{ 'true' if closed else 'false' }};
   var CURRENT_YEAR = {{ current_year }};
+  var CLOSES_MS = {{ closes_ms }};
   var STORE_KEY = "julequiz-songdalen-2026";
   var LANG_KEY = "julequiz-songdalen-lang";
   var SOUND_KEY = "julequiz-songdalen-sound";
@@ -427,6 +449,8 @@
       thanks: "Takk for at du deltok!", thanksText: "Svarene dine er registrert. Det er ingen premier, men årets vinner blir annonsert når julequizen er avsluttet. God jul!",
       notSentText: "Svarene ble ikke sendt. Sjekk internettforbindelsen og prøv igjen.",
       closedTitle: "Julequizen er stengt", closedText: "Takk til alle som var med! Årets vinner blir annonsert. God jul og godt nytt år!",
+      closesAt: "⏰ Åpen til {d}", closedPill: "Quizen er stengt",
+      diploma: "🎓 Last ned julediplomet ditt (PDF)",
       santaTitle: "Nissesporing",
       santaNote: "Nissesporingen er laget for moro skyld. Ruten er hemmelig, så dette er vår beste gjetning!",
       cdPrefix: "Nissen drar fra Nordpolen om",
@@ -488,6 +512,8 @@
       thanks: "Thank you for taking part!", thanksText: "Your answers have been registered. There are no prizes, but this year's winner will be announced when the Christmas quiz has closed. Merry Christmas!",
       notSentText: "Your answers were not sent. Check your internet connection and try again.",
       closedTitle: "The Christmas quiz is closed", closedText: "Thank you to everyone who took part! This year's winner will be announced. Merry Christmas and a Happy New Year!",
+      closesAt: "⏰ Open until {d}", closedPill: "The quiz is closed",
+      diploma: "🎓 Download your Christmas diploma (PDF)",
       santaTitle: "Santa Tracker",
       santaNote: "The Santa Tracker is just for fun. Santa's route is a secret, so this is our best guess!",
       cdPrefix: "Santa leaves the North Pole in",
@@ -696,6 +722,16 @@
   function startError(msg) { var e = $("jq-start-error"); e.textContent = msg || ""; e.classList.toggle("jq-hidden", !msg); }
   function optionText(q, code) { for (var i = 0; i < q.options.length; i++) if (q.options[i].code === code) return q.options[i][lang]; return ""; }
 
+  function renderCloses() {
+    var el = $("jq-closes");
+    if (!CLOSES_MS) { el.classList.add("jq-hidden"); return; }
+    if (CLOSED || nowMs() > CLOSES_MS) { el.textContent = t("closedPill"); }
+    else {
+      var d = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "nb-NO", { timeZone: "Europe/Oslo", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(CLOSES_MS));
+      el.textContent = fmt(t("closesAt"), { d: d });
+    }
+    el.classList.remove("jq-hidden");
+  }
   function renderWinners() {
     Array.prototype.forEach.call(document.querySelectorAll("#jq-hof li"), function (li) {
       var y = +li.getAttribute("data-year");
@@ -714,6 +750,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".jq-topbar button[data-lang]"), function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === lang); });
     renderSound();
     renderWinners();
+    renderCloses();
     buildRoute();
     santaTick();
     if (startBusy) $("jq-go").textContent = t("wait");
@@ -957,6 +994,9 @@
     $("jq-end-breakdown").textContent = brk;
     $("jq-end-text").textContent = text;
     $("jq-retry").classList.toggle("jq-hidden", !retry);
+    var dip = $("jq-diploma"), canDip = s.kind === "thanks" && session && session.token;
+    dip.classList.toggle("jq-hidden", !canDip);
+    if (canDip) { dip.href = "/diplom?token=" + encodeURIComponent(session.token) + "&lang=" + lang; dip.textContent = t("diploma"); }
   }
   function finishFlow() {
     clearTimeout(nisseTimer);

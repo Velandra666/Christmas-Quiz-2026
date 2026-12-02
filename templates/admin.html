@@ -27,6 +27,9 @@
   .btn-link { background: none; color: #8a1820; text-decoration: underline; padding: 4px 0; font-size: 14px; }
   .danger { border: 1px solid #f0c9c9; background: #fdf5f5; border-radius: 10px; padding: 16px; margin-top: 30px; }
   .danger input { padding: 9px 10px; border: 1px solid #d9cdb8; border-radius: 8px; font-size: 15px; margin-right: 8px; }
+  .warn { border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; border-left: 5px solid #d4a017; background: #fff7e0; }
+  .warn.urgent { border-left-color: #b3202a; background: #fbeaea; }
+  .warn a { color: #8a1820; font-weight: 700; }
   .notice { background: #e6f3ea; border-left: 5px solid #1f5c3a; padding: 10px 14px; border-radius: 8px; margin-bottom: 18px; }
   .empty { color: #6b645b; padding: 20px 0; }
   .draw { border: 1px solid #ecd9a8; background: linear-gradient(180deg, #fffaf0, #fff4dc); border-radius: 14px; padding: 20px; margin-bottom: 26px; text-align: center; }
@@ -48,8 +51,18 @@
   <h1>Julequiz for Songdalen: resultater</h1>
   <p class="sub">
     Sortert etter flest poeng, deretter kortest tid brukt.
-    {% if closes %}Quizen stenger {{ closes }}{% if closed %} (stengt){% endif %}.{% else %}Ingen stengetid er satt.{% endif %}
+    {% if closes %}Quizen stenger {{ closes }}{% if closed %} (nå stengt){% endif %}.{% else %}Quizen har ingen stengetid.{% endif %}
   </p>
+
+  {% if expiry %}
+    {% if expiry.days <= 7 %}
+    <div class="warn urgent">⚠️ <b>Databasen utløper {{ expiry.date }}{% if expiry.days >= 0 %} (om {{ expiry.days }} {{ 'dag' if expiry.days == 1 else 'dager' }}){% else %} (har utløpt){% endif %}.</b> Last ned resultatene nå: <a href="{{ url_for('admin_export') }}">Last ned som CSV</a>. Husk også å lime årets vinner inn i winners.py.</div>
+    {% else %}
+    <div class="warn">💾 Databasen utløper {{ expiry.date }} (om {{ expiry.days }} dager). Last ned CSV før det, helst rett etter trekningen.</div>
+    {% endif %}
+  {% else %}
+  <div class="warn">💾 Gratisdatabasen på Render utløper 30 dager etter at den ble opprettet. Legg inn utløpsdatoen som <b>DB_EXPIRES</b> (for eksempel 2027-01-01) under Environment på Render, så viser denne siden en nedtelling og advarer deg i tide.</div>
+  {% endif %}
 
   {% if deleted %}<div class="notice">Alle deltakere og svar er slettet. Vinnerlista er beholdt.</div>{% endif %}
 
@@ -67,7 +80,9 @@
       <div class="wheel" id="wheel">{% if winner %}🎉 {{ winner.name }}{% else %}?{% endif %}</div>
       <button class="btn btn-gold" id="draw">{% if winner %}Trekk på nytt{% else %}Trekk vinner{% endif %}</button>
       <div class="copyline" id="copyline" {% if not winner %}hidden{% endif %}>
-        Vinneren vises nå på quizsiden. Lim denne linja inn i <b>winners.py</b> så den blir lagret for alltid:<br>
+        Vinneren vises nå på quizsiden. Gjør disse to tingene før databasen utløper:<br>
+        1. <a href="{{ url_for('admin_export') }}">Last ned resultatene som CSV</a><br>
+        2. Lim denne linja inn i <b>winners.py</b>, så blir vinneren lagret for alltid:<br>
         <code id="copycode">{% if winner %}{"year": {{ winner.year }}, "name": "{{ winner.name }}"},{% endif %}</code>
       </div>
       {% if winner %}
