@@ -225,25 +225,55 @@
   .jq-big { font-family: Georgia, serif; font-size: 60px; color: var(--green); font-weight: 700; margin: 10px 0 0; }
   .jq-breakdown { color: var(--muted); font-weight: 600; margin: 2px 0 12px; }
 
-  /* Santa tracker */
-  .jq-santa { max-width: 900px; margin: 24px auto 0; overflow: hidden; border-top: 6px solid var(--red); }
-  .jq-santa h3 { margin: 0 0 4px; font-family: Georgia, serif; color: var(--red); font-size: 22px; }
-  .jq-santa-status { font-size: 18px; font-weight: 700; color: var(--green); margin: 6px 0 2px; }
-  .jq-santa-sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; min-height: 1.2em; }
-  .jq-santa-count { font-family: Georgia, serif; font-size: clamp(18px, 4.5vw, 26px); color: var(--ink); margin: 4px 0 10px; }
-  .jq-route { position: relative; overflow-x: auto; padding: 34px 6px 6px; scrollbar-width: thin; }
-  .jq-route-line { position: relative; display: flex; min-width: max-content; }
-  .jq-route-line::before { content: ""; position: absolute; left: 30px; right: 30px; top: 7px; border-top: 3px dashed #d8c9ad; }
-  .jq-stop { position: relative; width: 84px; flex: none; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.25; }
-  .jq-stop i { display: block; width: 16px; height: 16px; margin: 0 auto 6px; border-radius: 50%; background: #fff; border: 3px solid #d8c9ad; position: relative; z-index: 1; }
-  .jq-stop.done i { background: var(--green); border-color: var(--green); }
-  .jq-stop.home i { background: #fff; border-color: var(--red); }
-  .jq-stop.here i { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 6px rgba(212,160,23,.25); }
-  .jq-stop b { display: block; color: var(--ink); font-size: 11px; }
-  .jq-stop small { display: block; font-size: 10px; }
-  .jq-sleigh { position: absolute; top: -30px; font-size: 26px; transform: translateX(-50%) scaleX(-1); transition: left 1s linear; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
-  .jq-santa-gifts { font-size: 14px; color: var(--muted); margin-top: 10px; }
-  .jq-santa-gifts b { color: var(--red); }
+  /* Santa tracker map */
+  .jq-santa { max-width: 980px; margin: 24px auto 0; background: linear-gradient(180deg, #0b1631, #14284f); border: 1px solid #22396a; border-top: 6px solid var(--red); color: #e8eefb; box-shadow: 0 12px 30px rgba(8,17,42,.35); }
+  .jq-santa-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .jq-santa h3 { margin: 0; font-family: Georgia, serif; color: #ffd7d9; font-size: 22px; }
+  .jq-live { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #fff; background: #d62f3a; border-radius: 999px; padding: 3px 10px; display: none; }
+  .jq-live.on { display: inline-block; animation: jq-livepulse 1.4s ease-in-out infinite; }
+  @keyframes jq-livepulse { 50% { box-shadow: 0 0 0 6px rgba(214,47,58,.25); } }
+  .jq-santa-status { font-size: 18px; font-weight: 700; color: #9be7c4; margin: 8px 0 12px; min-height: 1.3em; }
+  .jq-map-wrap { position: relative; }
+  .jq-map { border-radius: 12px; overflow-x: auto; overflow-y: hidden; background: #091228; box-shadow: inset 0 0 0 1px rgba(125,156,201,.25); scrollbar-width: thin; }
+  .jq-map svg { display: block; width: 100%; min-width: 720px; height: auto; }
+  .jq-leg { fill: none; stroke: rgba(255,255,255,.3); stroke-width: 1.5; stroke-dasharray: 4 6; animation: jq-flow 1.4s linear infinite; }
+  .jq-leg.done { stroke: #ffd54a; stroke-dasharray: none; stroke-width: 2; animation: none; filter: url(#jq-glow); }
+  @keyframes jq-flow { to { stroke-dashoffset: -20; } }
+  .jq-leg-now { fill: none; stroke: #ffd54a; stroke-width: 2.4; filter: url(#jq-glow); }
+  .jq-stop-dot { fill: #0b1631; stroke: rgba(255,255,255,.65); stroke-width: 1.4; transition: fill .4s, stroke .4s; }
+  .jq-stop-dot.done { fill: #ffd54a; stroke: #ffd54a; }
+  .jq-stop-ring { fill: none; stroke: #ffd54a; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: jq-ring 1.6s ease-out infinite; }
+  @keyframes jq-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+  .jq-stop-label { fill: #c9d6ee; font: 600 11px system-ui, sans-serif; paint-order: stroke; stroke: #0b1631; stroke-width: 3px; stroke-linejoin: round; }
+  .jq-stop-label.home { fill: #ffd54a; font-size: 13px; font-weight: 800; }
+  .jq-home-glow { fill: rgba(255,213,74,.25); transform-box: fill-box; transform-origin: center; animation: jq-homeglow 2.4s ease-in-out infinite; }
+  @keyframes jq-homeglow { 50% { transform: scale(1.6); opacity: .35; } }
+  .jq-mstar { fill: #fff; animation: jq-mtwinkle 3s ease-in-out infinite; }
+  @keyframes jq-mtwinkle { 50% { opacity: .2; } }
+  .jq-map-aurora { animation: jq-maurora 8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes jq-maurora { from { opacity: .35; transform: scaleX(.9) translateX(-20px); } to { opacity: .75; transform: scaleX(1.1) translateX(20px); } }
+  .jq-sleigh-g { transition: transform .5s linear; }
+  .jq-sleigh-bob { animation: jq-bob 1.3s ease-in-out infinite; }
+  @keyframes jq-bob { 50% { transform: translateY(-4px) rotate(-3deg); } }
+  .jq-sparkdot { fill: #fff6c2; transform-box: fill-box; transform-origin: center; animation: jq-sparkfade 1.8s ease-out forwards; }
+  @keyframes jq-sparkfade { to { opacity: 0; transform: translateY(8px) scale(.2); } }
+  .jq-gift-drop { font-size: 15px; animation: jq-giftdrop 1.8s ease-in forwards; }
+  @keyframes jq-giftdrop { from { transform: translateY(-14px); opacity: 1; } to { transform: translateY(16px); opacity: 0; } }
+  .jq-inset { position: absolute; bottom: 10px; left: 10px; width: 210px; border-radius: 12px; overflow: hidden; background: #0a1430; border: 1px solid rgba(157,184,224,.45); box-shadow: 0 6px 18px rgba(0,0,0,.4); transition: box-shadow .5s, border-color .5s; }
+  .jq-inset.active { border-color: #ffd54a; box-shadow: 0 0 0 3px rgba(255,213,74,.25), 0 6px 18px rgba(0,0,0,.45); }
+  .jq-inset svg { display: block; width: 100%; height: auto; }
+  .jq-inset-title { position: absolute; left: 8px; top: 6px; font: 800 11px system-ui, sans-serif; letter-spacing: 1px; color: #ffd54a; text-transform: uppercase; text-shadow: 0 1px 2px #000; }
+  .jq-inset .jq-stop-label { font-size: 13px; }
+  .jq-inset .jq-stop-label.home { font-size: 15px; }
+  @media (max-width: 600px) { .jq-inset { width: 150px; display: none; } .jq-inset.active { display: block; } }
+  .jq-sleigh-halo { fill: rgba(255,230,140,.28); }
+  .jq-map-pill { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; white-space: nowrap; background: rgba(11,22,49,.88); border: 1px solid rgba(255,213,74,.6); color: #ffd54a; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; pointer-events: none; }
+  @media (max-width: 600px) { .jq-map-pill { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; } }
+  .jq-map-pill:empty { display: none; }
+  .jq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .jq-chip { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 6px 13px; font-size: 14px; color: #e8eefb; }
+  .jq-chip:empty { display: none; }
+  .jq-santa .jq-note { color: #9fb0d0; }
 
   .jq-hof { max-width: 640px; margin: 22px auto 0; background: linear-gradient(180deg, #fffaf0, #fff4dc); border: 1px solid #ecd9a8; border-radius: 16px; padding: 16px 20px; text-align: center; box-shadow: 0 6px 18px rgba(156,107,30,.12); }
   .jq-hof h3 { margin: 0 0 6px; font-family: Georgia, serif; color: #9c6b1e; font-size: 20px; }
@@ -351,12 +381,51 @@
     </section>
 
     <section class="jq-card jq-santa" id="jq-santa">
-      <h3>🎅 <span data-t="santaTitle"></span></h3>
+      <div class="jq-santa-head">
+        <h3>🎅 <span data-t="santaTitle"></span></h3>
+        <span class="jq-live" id="jq-live">LIVE</span>
+      </div>
       <div class="jq-santa-status" id="jq-santa-status"></div>
-      <div class="jq-santa-count" id="jq-santa-count"></div>
-      <div class="jq-santa-sub" id="jq-santa-sub"></div>
-      <div class="jq-route" id="jq-route"><div class="jq-route-line" id="jq-route-line"></div></div>
-      <div class="jq-santa-gifts" id="jq-santa-gifts"></div>
+      <div class="jq-map-wrap">
+        <div class="jq-map" id="jq-map">
+          <svg viewBox="0 0 1000 397" id="jq-map-svg" role="img" aria-label="Nissesporing">
+            <defs>
+              <linearGradient id="jq-ocean" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0a1430"/><stop offset="1" stop-color="#112449"/>
+              </linearGradient>
+              <radialGradient id="jq-aur" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#2ee6a0" stop-opacity=".55"/><stop offset=".6" stop-color="#5a78ff" stop-opacity=".18"/><stop offset="1" stop-color="#5a78ff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="jq-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="1000" height="397" fill="url(#jq-ocean)"/>
+            <g id="jq-map-stars"></g>
+            <ellipse class="jq-map-aurora" cx="500" cy="10" rx="420" ry="60" fill="url(#jq-aur)"/>
+            <image href="/static/world-land.svg" x="0" y="0" width="1000" height="397"/>
+            <g id="jq-map-legs"></g>
+            <path class="jq-leg-now" id="jq-leg-now" pathLength="1" stroke-dasharray="0 1" d="M0 0"/>
+            <g id="jq-map-stops"></g>
+            <g id="jq-map-fx"></g>
+            <g class="jq-sleigh-g" id="jq-sleigh"><circle class="jq-sleigh-halo" r="17"/><g id="jq-sleigh-flip"><g class="jq-sleigh-bob" id="jq-sleigh-body"><text x="-18" y="9" font-size="27">🛷</text><text x="-44" y="6" font-size="21">🦌</text></g></g></g>
+          </svg>
+        </div>
+        <div class="jq-inset" id="jq-inset">
+          <svg viewBox="0 0 280 240" aria-hidden="true">
+            <rect width="280" height="240" fill="#0a1430"/>
+            <image href="/static/sorlandet.svg" x="0" y="0" width="280" height="240"/>
+            <g id="jq-inset-legs"></g>
+            <g id="jq-inset-stops"></g>
+            <g class="jq-sleigh-g" id="jq-inset-sleigh" style="display:none"><circle class="jq-sleigh-halo" r="16"/><g class="jq-sleigh-bob"><text x="-14" y="8" font-size="22">🛷</text><text x="-34" y="6" font-size="17">🦌</text></g></g>
+          </svg>
+          <span class="jq-inset-title">Songdalen</span>
+        </div>
+        <div class="jq-map-pill" id="jq-map-pill"></div>
+      </div>
+      <div class="jq-chips">
+        <span class="jq-chip" id="jq-chip-stop"></span>
+        <span class="jq-chip" id="jq-chip-home"></span>
+        <span class="jq-chip" id="jq-chip-gifts"></span>
+      </div>
       <p class="jq-note" data-t="santaNote"></p>
     </section>
 
@@ -465,6 +534,8 @@
       beenHere: "Nissen har vært i Songdalen! God jul 🎁",
       sleeping: "Nissen er hjemme på Nordpolen og sover 😴 Takk for i år!",
       gifts: "Gaver levert så langt: {g}",
+      chipNow: "📍 Nå: {a}", chipNext: "📍 Neste stopp: {a} kl. {t}",
+      chipHome: "🏠 Nodeland om {t}", chipHomeDone: "🏠 Nissen har vært i Nodeland", chipGifts: "🎁 {g} gaver levert",
       nextDay: "neste dag"
     },
     en: {
@@ -528,21 +599,27 @@
       beenHere: "Santa has been to Songdalen! Merry Christmas 🎁",
       sleeping: "Santa is home at the North Pole, fast asleep 😴 See you next year!",
       gifts: "Presents delivered so far: {g}",
+      chipNow: "📍 Now: {a}", chipNext: "📍 Next stop: {a} at {t}",
+      chipHome: "🏠 Nodeland in {t}", chipHomeDone: "🏠 Santa has been to Nodeland", chipGifts: "🎁 {g} presents delivered",
       nextDay: "next day"
     }
   };
 
-  /* Christmas Eve route, in Oslo time. Times marked "+" are on 25 December. */
+  /* Christmas Eve route, in Oslo time. Times marked "+" are on 25 December. [nb, en, time, lat, lon, show label] */
   var ROUTE = [
-    ["Nordpolen", "North Pole", "10:00"], ["Auckland", "Auckland", "11:00"], ["Sydney", "Sydney", "12:00"],
-    ["Tokyo", "Tokyo", "13:15"], ["Beijing", "Beijing", "14:15"], ["Mumbai", "Mumbai", "15:15"],
-    ["Nairobi", "Nairobi", "16:15"], ["Cape Town", "Cape Town", "17:00"], ["Johannesburg", "Johannesburg", "17:30"],
-    ["Roma", "Rome", "18:10"], ["Kristiansand", "Kristiansand", "18:45"], ["Nodeland", "Nodeland", "19:00"],
-    ["Finsland", "Finsland", "19:20"], ["Oslo", "Oslo", "19:45"], ["London", "London", "20:30"],
-    ["Reykjavik", "Reykjavik", "21:15"], ["Rio de Janeiro", "Rio de Janeiro", "22:30"], ["New York", "New York", "23:30"],
-    ["Los Angeles", "Los Angeles", "+01:30"], ["Honolulu", "Honolulu", "+02:30"], ["Nordpolen", "North Pole", "+04:00"]
+    ["Nordpolen", "North Pole", "10:00", 82, 0, 1], ["Auckland", "Auckland", "11:00", -36.85, 174.76, 2],
+    ["Sydney", "Sydney", "12:00", -33.87, 151.21, 1], ["Tokyo", "Tokyo", "13:15", 35.68, 139.69, 1],
+    ["Beijing", "Beijing", "14:15", 39.9, 116.4, 1], ["Mumbai", "Mumbai", "15:15", 19.08, 72.88, 1],
+    ["Nairobi", "Nairobi", "16:15", -1.29, 36.82, 1], ["Cape Town", "Cape Town", "17:00", -33.92, 18.42, 1],
+    ["Johannesburg", "Johannesburg", "17:30", -26.2, 28.05, 0], ["Roma", "Rome", "18:10", 41.9, 12.5, 1],
+    ["Kristiansand", "Kristiansand", "18:45", 58.15, 8.0, 0], ["Nodeland", "Nodeland", "19:00", 58.16, 7.84, 1],
+    ["Finsland", "Finsland", "19:20", 58.32, 7.59, 0], ["Oslo", "Oslo", "19:45", 59.91, 10.75, 0],
+    ["London", "London", "20:30", 51.51, -0.13, 1], ["Reykjavik", "Reykjavik", "21:15", 64.15, -21.94, 1],
+    ["Rio de Janeiro", "Rio de Janeiro", "22:30", -22.91, -43.17, 1], ["New York", "New York", "23:30", 40.71, -74.01, 1],
+    ["Los Angeles", "Los Angeles", "+01:30", 34.05, -118.24, 1], ["Honolulu", "Honolulu", "+02:30", 21.31, -157.86, 1],
+    ["Nordpolen", "North Pole", "+04:00", 82, -150, 0]
   ];
-  var NODELAND = 11, VISIT_MINUTES = 8;
+  var NODELAND = 11, VISIT_MINUTES = 8, MAP_W = 1000, MAP_LAT_TOP = 85;
 
   var QBYID = {};
   QUESTIONS.forEach(function (q) { QBYID[q.id] = q; });
@@ -1014,70 +1091,205 @@
   }
   $("jq-retry").onclick = finishFlow;
 
-  /* Santa tracker */
+  /* Santa tracker map */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function proj(lat, lon) { return [(lon + 180) / 360 * MAP_W, (MAP_LAT_TOP - lat) / 360 * MAP_W]; }
+  var PTS = ROUTE.map(function (r) { return proj(r[3], r[4]); });
+  var LEGS = [];
+  for (var li = 0; li < PTS.length - 1; li++) {
+    var p0 = PTS[li], p1 = PTS[li + 1], dist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    var c = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - Math.min(80, Math.max(8, dist * 0.28))];
+    LEGS.push({ p0: p0, p1: p1, c: c, d: "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + " Q" + c[0].toFixed(1) + " " + c[1].toFixed(1) + " " + p1[0].toFixed(1) + " " + p1[1].toFixed(1) });
+  }
+  function bez(L, t) { var u = 1 - t; return [u * u * L.p0[0] + 2 * u * t * L.c[0] + t * t * L.p1[0], u * u * L.p0[1] + 2 * u * t * L.c[1] + t * t * L.p1[1]]; }
+  function bezDx(L, t) { return 2 * (1 - t) * (L.c[0] - L.p0[0]) + 2 * t * (L.p1[0] - L.c[0]); }
+  /* Zoomed Songdalen inset: Mercator, matching static/sorlandet.svg */
+  var INSET = { scale: 2903.9767483074925, tx: -295.88201867018995, ty: 3829.487341682843, w: 280, h: 240 };
+  var INSET_STOPS = [10, 11, 12, 13];
+  function insetProj(lat, lon) {
+    var la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+    return [INSET.tx + INSET.scale * lo, INSET.ty - INSET.scale * Math.log(Math.tan(Math.PI / 4 + la / 2))];
+  }
+  function unproj(x, y) { return [MAP_LAT_TOP - y / MAP_W * 360, x / MAP_W * 360 - 180]; }
+  var INSET_PTS = ROUTE.map(function (r) { return insetProj(r[3], r[4]); });
+  function buildInset() {
+    var legs = $("jq-inset-legs"), stops = $("jq-inset-stops");
+    legs.innerHTML = ""; stops.innerHTML = "";
+    for (var i = 9; i <= 14; i++) {
+      var a = INSET_PTS[i], b = INSET_PTS[i + 1];
+      svgEl("line", { class: "jq-leg", id: "jq-inset-leg-" + i, x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1) }, legs);
+    }
+    INSET_STOPS.forEach(function (i) {
+      var p = INSET_PTS[i], name = lang === "en" ? ROUTE[i][1] : ROUTE[i][0];
+      if (i === NODELAND) {
+        svgEl("circle", { class: "jq-home-glow", cx: p[0], cy: p[1], r: 10 }, stops);
+        svgEl("text", { x: p[0] - 9, y: p[1] - 10, "font-size": 16 }, stops, "🏠");
+      }
+      var g = svgEl("g", { id: "jq-inset-stop-" + i }, stops);
+      svgEl("circle", { class: "jq-stop-dot", cx: p[0], cy: p[1], r: i === NODELAND ? 5 : 4 }, g);
+      var pos = { 10: [9, 15, "start"], 11: [-2, 24, "end"], 12: [-8, -5, "end"], 13: [-8, 4, "end"] }[i];
+      svgEl("text", { class: "jq-stop-label" + (i === NODELAND ? " home" : ""), x: p[0] + pos[0], y: p[1] + pos[1], "text-anchor": pos[2] }, stops, name);
+    });
+  }
+  function updateInset(x, y, here, flyingLeg, done, frac) {
+    var active = (flyingLeg >= 9 && flyingLeg <= 13) || INSET_STOPS.indexOf(here) >= 0;
+    $("jq-inset").classList.toggle("active", active);
+    for (var i = 9; i <= 14; i++) { var l = $("jq-inset-leg-" + i); if (l) l.classList.toggle("done", i < done || done >= LEGS.length); }
+    INSET_STOPS.forEach(function (i) {
+      var g = $("jq-inset-stop-" + i); if (!g) return;
+      g.querySelector(".jq-stop-dot").classList.toggle("done", i < done || i === here || done >= LEGS.length || (flyingLeg >= 0 && i <= flyingLeg));
+      var ring = g.querySelector(".jq-stop-ring");
+      if (i === here && !ring) svgEl("circle", { class: "jq-stop-ring", cx: INSET_PTS[i][0], cy: INSET_PTS[i][1], r: 6 }, g);
+      if (i !== here && ring) ring.remove();
+    });
+    var sl = $("jq-inset-sleigh"), ip = null;
+    if (INSET_STOPS.indexOf(here) >= 0) ip = INSET_PTS[here];
+    else if (flyingLeg >= 9 && flyingLeg <= 13) {
+      var a = INSET_PTS[flyingLeg], b = INSET_PTS[flyingLeg + 1];
+      ip = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+    }
+    if (ip && ip[0] > -20 && ip[0] < INSET.w + 20 && ip[1] > -20 && ip[1] < INSET.h + 20) {
+      sl.style.display = "";
+      sl.style.transform = "translate(" + ip[0].toFixed(1) + "px," + (ip[1] - 6).toFixed(1) + "px)";
+    } else sl.style.display = "none";
+  }
   function routeTimes(year) {
     return ROUTE.map(function (r) {
       var next = r[2].charAt(0) === "+", hhmm = next ? r[2].slice(1) : r[2];
       return osloDec(year, next ? 25 : 24, hhmm);
     });
   }
+  var mapBuilt = false;
   function buildRoute() {
-    $("jq-route-line").innerHTML = ROUTE.map(function (r, i) {
-      var next = r[2].charAt(0) === "+";
-      var label = (lang === "en" ? r[1] : r[0]) + (i === NODELAND ? " 🏠" : r[0] === "Cape Town" || r[0] === "Johannesburg" ? " 🇿🇦" : "");
-      return '<div class="jq-stop' + (i === NODELAND ? " home" : "") + '" data-i="' + i + '"><i></i><b>' + esc(label) + '</b><small>' + (next ? r[2].slice(1) + " (" + t("nextDay") + ")" : r[2]) + '</small></div>';
-    }).join("") + '<span class="jq-sleigh" id="jq-sleigh">🛷</span>';
+    var stars = $("jq-map-stars"), legs = $("jq-map-legs"), stops = $("jq-map-stops");
+    if (!mapBuilt) {
+      var rnd = seeded(1224);
+      for (var i = 0; i < 90; i++) svgEl("circle", { class: "jq-mstar", cx: (rnd() * 1000).toFixed(1), cy: (rnd() * 397).toFixed(1), r: (0.4 + rnd() * 1.1).toFixed(2), style: "animation-delay:" + (rnd() * 3).toFixed(2) + "s" }, stars);
+      LEGS.forEach(function (L, i) { svgEl("path", { class: "jq-leg", id: "jq-leg-" + i, d: L.d }, legs); });
+      mapBuilt = true;
+    }
+    stops.innerHTML = "";
+    ROUTE.forEach(function (r, i) {
+      if (i === ROUTE.length - 1) return;
+      var p = PTS[i], name = lang === "en" ? r[1] : r[0];
+      if (i === NODELAND) {
+        svgEl("circle", { class: "jq-home-glow", cx: p[0], cy: p[1], r: 9 }, stops);
+        svgEl("text", { x: p[0] - 8, y: p[1] - 9, "font-size": 15 }, stops, "🏠");
+      }
+      var g = svgEl("g", { id: "jq-stop-" + i }, stops);
+      svgEl("title", {}, g, name + " " + (r[2].charAt(0) === "+" ? r[2].slice(1) : r[2]));
+      svgEl("circle", { class: "jq-stop-dot", cx: p[0], cy: p[1], r: i === NODELAND ? 4.5 : 3.4 }, g);
+      if (r[5]) {
+        var lx = p[0] + 7, anchor = "start", ly = p[1] + 4;
+        if (i === NODELAND) { lx = p[0] - 12; anchor = "end"; ly = p[1] + 4; }
+        if (r[5] === 2) { lx = p[0] - 7; anchor = "end"; ly = p[1] + 14; }
+        if (r[1] === "Cape Town") name += " 🇿🇦";
+        if (i === 0) { ly = p[1] + 16; lx = p[0] - 26; }
+        svgEl("text", { class: "jq-stop-label" + (i === NODELAND ? " home" : ""), x: lx, y: ly, "text-anchor": anchor }, stops, name);
+      }
+    });
+    buildInset();
+    lastHere = -2; lastStopIdx = -1;
   }
   function duration(ms, withSeconds) {
     var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
     if (withSeconds) return fmt(t("cdFmt"), { d: d, h: h, m: m, s: s % 60 });
     return (h ? h + (lang === "en" ? " h " : " t ") : "") + m + " min";
   }
-  var lastSleighStop = -1;
+  function clockOf(i) { var r = ROUTE[i][2]; return r.charAt(0) === "+" ? r.slice(1) : r; }
+  var lastHere = -2, lastStopIdx = -1, lastSpark = 0;
+  function placeSleigh(x, y, dx, mode) {
+    $("jq-sleigh").style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    $("jq-sleigh-flip").setAttribute("transform", dx > 0 ? "scale(-1,1)" : "");
+    var body = $("jq-sleigh-body"), want = mode === "sleep" ? "sleep" : "fly";
+    if (body.getAttribute("data-mode") !== want) {
+      body.setAttribute("data-mode", want);
+      body.innerHTML = want === "sleep"
+        ? '<text x="-14" y="9" font-size="24">🛷</text><text x="4" y="-8" font-size="15">💤</text>'
+        : '<text x="-18" y="9" font-size="27">🛷</text><text x="-44" y="6" font-size="21">🦌</text>';
+    }
+  }
+  function sparkle(x, y) {
+    var fx = $("jq-map-fx");
+    for (var k = 0; k < 2; k++) {
+      var d = svgEl("circle", { class: "jq-sparkdot", cx: (x + (Math.random() - .5) * 10).toFixed(1), cy: (y + 4 + Math.random() * 6).toFixed(1), r: (0.8 + Math.random() * 1.4).toFixed(2) }, fx);
+      setTimeout(function (e) { return function () { e.remove(); }; }(d), 1900);
+    }
+  }
+  function giftDrop(i) {
+    var p = PTS[i], g = svgEl("text", { class: "jq-gift-drop", x: p[0] - 7, y: p[1] - 6 }, $("jq-map-fx"), "🎁");
+    setTimeout(function () { g.remove(); }, 1900);
+  }
   function santaTick() {
     var ms = nowMs(), p = osloParts(ms), year = p.year;
     var times = routeTimes(year), start = times[0], end = times[times.length - 1];
-    var status = "", count = "", sub = "", gifts = "", pos = 0, here = -1, done = -1;
+    var status = "", pill = "", chipStop = "", chipHome = "", chipGifts = "", done = -1, here = -1, live = false;
+    var x, y, dx = -1, mode = "fly", flyingLeg = -1, frac = 0;
     if (ms < start) {
-      var dayIdx = p.month === 12 ? p.day : 0;
-      count = t("cdPrefix") + " " + duration(start - ms, true);
       if (p.month === 12 && p.day === 24) status = t("morning");
-      else if (p.month === 12) status = t("elves")[(dayIdx - 1) % t("elves").length];
+      else if (p.month === 12) status = t("elves")[(p.day - 1) % t("elves").length];
       else status = t("preSeason");
+      pill = "🛷 " + t("cdPrefix") + " " + duration(start - ms, true);
+      x = PTS[0][0]; y = PTS[0][1] + 10; mode = "sleep";
     } else if (ms >= end) {
-      status = t("sleeping"); pos = ROUTE.length - 1; done = ROUTE.length - 1;
-      gifts = fmt(t("gifts"), { g: "2 400 000 000" });
+      status = t("sleeping"); done = LEGS.length;
+      x = PTS[PTS.length - 1][0]; y = PTS[PTS.length - 1][1] + 10; mode = "sleep";
+      chipGifts = fmt(t("chipGifts"), { g: (2400000000).toLocaleString(lang === "en" ? "en-GB" : "nb-NO") });
     } else {
+      live = true;
       for (var i = 0; i < times.length - 1; i++) if (ms >= times[i] && ms < times[i + 1]) break;
       done = i;
       var visitEnd = times[i] + VISIT_MINUTES * 60000;
-      var a = lang === "en" ? ROUTE[i][1] : ROUTE[i][0], b = lang === "en" ? ROUTE[i + 1][1] : ROUTE[i + 1][0];
-      if (ms < visitEnd) { here = i; pos = i; status = i === NODELAND ? t("atHome") : fmt(t("visiting"), { a: a }); }
-      else { pos = i + (ms - visitEnd) / (times[i + 1] - visitEnd); status = fmt(t("flying"), { a: a, b: b }); }
-      if (ms < times[NODELAND]) sub = fmt(t("toNodeland"), { t: duration(times[NODELAND] - ms, false) });
-      else if (here !== NODELAND) sub = t("beenHere");
-      var frac = (ms - start) / (end - start);
-      gifts = fmt(t("gifts"), { g: Math.floor(frac * 2400000000).toLocaleString(lang === "en" ? "en-GB" : "nb-NO") });
+      var nameA = lang === "en" ? ROUTE[i][1] : ROUTE[i][0], nameB = lang === "en" ? ROUTE[i + 1][1] : ROUTE[i + 1][0];
+      if (ms < visitEnd) {
+        here = i; x = PTS[i][0]; y = PTS[i][1] - 4; dx = bezDx(LEGS[i], 0);
+        status = i === NODELAND ? t("atHome") : fmt(t("visiting"), { a: nameA });
+        chipStop = fmt(t("chipNow"), { a: nameA });
+      } else {
+        flyingLeg = i; frac = (ms - visitEnd) / (times[i + 1] - visitEnd);
+        var pt = bez(LEGS[i], frac); x = pt[0]; y = pt[1] - 4; dx = bezDx(LEGS[i], frac);
+        status = fmt(t("flying"), { a: nameA, b: nameB });
+        chipStop = fmt(t("chipNext"), { a: nameB, t: clockOf(i + 1) });
+      }
+      if (ms < times[NODELAND]) chipHome = fmt(t("chipHome"), { t: duration(times[NODELAND] - ms, false) });
+      else if (here !== NODELAND) chipHome = t("chipHomeDone");
+      chipGifts = fmt(t("chipGifts"), { g: Math.floor((ms - start) / (end - start) * 2400000000).toLocaleString(lang === "en" ? "en-GB" : "nb-NO") });
     }
     $("jq-santa-status").textContent = status;
-    $("jq-santa-count").textContent = count;
-    $("jq-santa-sub").textContent = sub;
-    $("jq-santa-gifts").textContent = gifts;
-    var stops = $("jq-route-line").querySelectorAll(".jq-stop");
-    Array.prototype.forEach.call(stops, function (s, i) {
-      s.classList.toggle("done", i <= done && i !== here);
-      s.classList.toggle("here", i === here);
+    $("jq-map-pill").textContent = pill;
+    $("jq-chip-stop").textContent = chipStop;
+    $("jq-chip-home").textContent = chipHome;
+    $("jq-chip-gifts").textContent = chipGifts;
+    $("jq-live").classList.toggle("on", live);
+    LEGS.forEach(function (L, k) { var e = $("jq-leg-" + k); if (e) e.classList.toggle("done", k < done); });
+    var now = $("jq-leg-now");
+    if (flyingLeg >= 0) { now.setAttribute("d", LEGS[flyingLeg].d); now.setAttribute("stroke-dasharray", frac.toFixed(4) + " 1"); }
+    else now.setAttribute("stroke-dasharray", "0 1");
+    ROUTE.forEach(function (r, k) {
+      var g = $("jq-stop-" + k); if (!g) return;
+      var dot = g.querySelector(".jq-stop-dot");
+      dot.classList.toggle("done", k <= done && done >= 0 && (k < done || here === k || flyingLeg === k || done === LEGS.length));
+      var ring = g.querySelector(".jq-stop-ring");
+      if (k === here && !ring) svgEl("circle", { class: "jq-stop-ring", cx: PTS[k][0], cy: PTS[k][1], r: 5 }, g);
+      if (k !== here && ring) ring.remove();
     });
-    var sleigh = $("jq-sleigh");
-    if (sleigh && stops.length) {
-      var w = stops[0].offsetWidth || 84, x = pos * w + w / 2;
-      sleigh.style.left = x + "px";
-      var stopIdx = Math.floor(pos);
-      if (stopIdx !== lastSleighStop) {
-        lastSleighStop = stopIdx;
-        var box = $("jq-route");
-        box.scrollLeft = Math.max(0, x - box.clientWidth / 2);
-      }
+    if (here >= 0 && here !== lastHere) giftDrop(here);
+    lastHere = here;
+    placeSleigh(x, y, dx, mode);
+    updateInset(x, y, here, flyingLeg, done, frac);
+    if (flyingLeg >= 0 && Date.now() - lastSpark > 400) { lastSpark = Date.now(); sparkle(x, y); }
+    var stopIdx = here >= 0 ? here : flyingLeg >= 0 ? flyingLeg : done >= LEGS.length ? PTS.length - 1 : 0;
+    if (stopIdx !== lastStopIdx) {
+      lastStopIdx = stopIdx;
+      var box = $("jq-map"), svg = $("jq-map-svg");
+      if (box.scrollWidth > box.clientWidth + 4) box.scrollLeft = Math.max(0, x / MAP_W * svg.clientWidth - box.clientWidth / 2);
     }
   }
 
@@ -1177,7 +1389,7 @@
     var saved = read(LANG_KEY);
     var browser = (navigator.language || "").toLowerCase();
     setLang(saved || (browser.indexOf("en") === 0 ? "en" : "nb"));
-    setInterval(santaTick, 1000);
+    setInterval(santaTick, 500);
     if (CLOSED) return endScreen({ kind: "closed" });
     local = loadLocal();
     if (!local || !local.token) return show("jq-start");
