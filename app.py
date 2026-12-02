@@ -16,6 +16,7 @@ from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, MetaData
 from sqlalchemy.exc import IntegrityError
 
 from questions import CATEGORIES, QUESTIONS
+from winners import WINNERS
 
 OSLO = ZoneInfo("Europe/Oslo")
 QMAP = {q["id"]: q for q in QUESTIONS}
@@ -170,8 +171,10 @@ def index():
     for q in QUESTIONS:
         options = [{"code": CODES[q["id"]][i], "nb": o["nb"], "en": o["en"]} for i, o in enumerate(q["options"])]
         random.shuffle(options)
-        public.append({"id": q["id"], "cat": CATEGORIES[q["cat"]], "lvl": q["lvl"], "q": q["q"], "options": options})
-    return render_template("index.html", questions=public, closed=quiz_closed())
+        public.append({"id": q["id"], "cat": CATEGORIES[q["cat"]], "sa": q["cat"] == "sa",
+                       "lvl": q["lvl"], "q": q["q"], "options": options})
+    winners = sorted(WINNERS, key=lambda w: w["year"], reverse=True)
+    return render_template("index.html", questions=public, closed=quiz_closed(), winners=winners)
 
 
 @app.post("/api/start")

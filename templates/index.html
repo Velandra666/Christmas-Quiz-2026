@@ -52,11 +52,12 @@
   .jq-score { background: #fff; border: 2px solid #eadfcd; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 15px; }
   .jq-score span { color: var(--red); margin-left: 6px; }
 
-  .jq-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .jq-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  @media (max-width: 1000px) { .jq-grid { grid-template-columns: repeat(6, 1fr); } }
   @media (max-width: 820px) { .jq-grid { grid-template-columns: repeat(4, 1fr); } }
   @media (max-width: 480px) { .jq-grid { grid-template-columns: repeat(3, 1fr); } .jq-wrap { padding: 20px 12px; } }
   .jq-door { aspect-ratio: 1 / 1; border: none; border-radius: 12px; cursor: pointer; position: relative;
-    color: #fff; font-family: Georgia, serif; font-size: clamp(26px, 4vw, 40px); font-weight: 700;
+    color: #fff; font-family: Georgia, serif; font-size: clamp(22px, 3.2vw, 34px); font-weight: 700;
     box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.15); transition: transform .15s; }
   .jq-door:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); }
   .jq-door.c0 { background: var(--red); } .jq-door.c1 { background: var(--green); } .jq-door.c2 { background: #9c6b1e; }
@@ -66,7 +67,7 @@
   .jq-door.wrong { background: #fbeaea; color: var(--red-dark); box-shadow: inset 0 0 0 3px var(--red); }
   .jq-door .jq-mark { display: block; font-size: 26px; line-height: 1; margin-bottom: 4px; }
 
-  .jq-modal { position: absolute; inset: 0; background: rgba(35,25,15,.55); display: none; align-items: center; justify-content: center; z-index: 5; padding: 16px; }
+  .jq-modal { position: fixed; inset: 0; background: rgba(35,25,15,.55); display: none; align-items: center; justify-content: center; z-index: 5; padding: 16px; }
   .jq-modal.open { display: flex; }
   .jq-q { max-width: 640px; width: 100%; max-height: 100%; overflow: auto; }
   .jq-q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--muted); gap: 8px; }
@@ -91,6 +92,19 @@
   .jq-end h2 { color: var(--red); font-size: 34px; }
   .jq-end p { line-height: 1.55; }
   .jq-big { font-family: Georgia, serif; font-size: 56px; color: var(--green); font-weight: 700; margin: 10px 0; }
+  .jq-toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -140%); z-index: 9;
+    background: var(--green); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: transform .35s ease, opacity .35s ease; opacity: 0; max-width: 92%; text-align: center; }
+  .jq-toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .jq-toast.gold { background: var(--gold); color: #2b1d00; }
+  .jq-q { position: relative; }
+  .jq-confetti { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: jq-fall 1.3s ease-in forwards; }
+  @keyframes jq-fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+  .jq-hof { max-width: 620px; margin: 18px auto 0; background: #fffaf0; border: 1px solid #ecd9a8; border-radius: 14px; padding: 16px 20px; text-align: center; }
+  .jq-hof h3 { margin: 0 0 6px; font-family: Georgia, serif; color: #9c6b1e; font-size: 20px; }
+  .jq-hof .jq-champ { font-size: 18px; font-weight: 700; color: var(--green); margin: 4px 0; }
+  .jq-hof ul { list-style: none; padding: 0; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .jq-hof li { margin: 2px 0; }
   .jq-hidden { display: none !important; }
   .jq-foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
 </style>
@@ -146,8 +160,23 @@
       <button class="jq-btn jq-btn-primary jq-hidden" id="jq-retry" data-t="retry"></button>
     </section>
 
+    {% if winners %}
+    <section class="jq-hof" id="jq-hof">
+      <h3>🏆 <span data-t="hofTitle"></span></h3>
+      <div class="jq-champ"><span data-t="lastWinner"></span> {{ winners[0].name }} ({{ winners[0].year }})</div>
+      {% if winners|length > 1 %}
+      <ul>
+        {% for w in winners[1:] %}<li>{{ w.year }}: {{ w.name }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <p class="jq-note" data-t="hofNote"></p>
+    </section>
+    {% endif %}
+
     <p class="jq-foot"><span data-t="title"></span> · <span data-t="foot"></span></p>
   </div>
+
+  <div class="jq-toast" id="jq-toast" role="status" aria-live="polite"></div>
 
   <div class="jq-modal" id="jq-modal">
     <div class="jq-card jq-q">
@@ -175,7 +204,7 @@
   var T = {
     nb: {
       title: "Julequiz for Songdalen",
-      subtitle: "24 luker, 24 spørsmål om jul og om bygda vår",
+      subtitle: "{n} luker med spørsmål om jul, Songdalen og Sør-Afrika",
       loading: "Laster julequizen ...",
       welcome: "Velkommen til julequiz!",
       intro: "Åpne lukene i den rekkefølgen du vil, og svar på spørsmålet bak hver luke. Du kan delta alene eller som familie. Hver person eller familie kan levere én gang. Svarene lagres underveis, så du kan ta en pause og fortsette senere. Det er ingen premier, julequizen er bare for moro skyld. Men hvert år kårer vi en vinner, bare for gøy!",
@@ -187,8 +216,21 @@
       resumeNote: "Har du startet på en annen enhet? Skriv inn samme e-post eller mobilnummer, så fortsetter du der du slapp.",
       finish: "Lever svarene nå", close: "Lukk luka", retry: "Prøv igjen",
       foot: "God jul og godt nytt år!",
+      hofTitle: "Julequizens vinnere", lastWinner: "Fjorårets vinner:",
+      hofNote: "Det er ingen premier, men årets vinner får plass her og blir annonsert på Facebook!",
       points: "Poeng", opened: "Åpnet", of: "av", door: "Luke",
-      checking: "Sjekker svaret ...", right: "Riktig! 🎄", wrong: "Ikke helt riktig. Svaret er: ",
+      checking: "Sjekker svaret ...", answerIs: "Svaret er: ",
+      rightR: ["Riktig! Nissen nikker fornøyd 🎅", "Ja! Det fortjener en pepperkake 🍪", "Strålende! Du skinner som juletreet 🎄", "Helt rett! Reinsdyrene klapper med hovene 🦌", "Bingo! Fjøsnissen er imponert ✨", "Riktig! Du fant mandelen i grøten 🥣", "Bra! Rudolf blinker med nesen for deg 🔴", "Supert! Det ringer i kirkeklokkene 🔔"],
+      wrongR: ["Oi! Den gikk rett i snøfonna ❄️", "Nesten! Nissen gir deg en ny sjanse på neste luke 🎅", "Ikke helt, men du får beholde marsipangrisen 🐷", "Uff, der glapp grøten 🙈", "Den var vrien! Neste luke blir bedre ⭐", "Feil, men julestemningen er det ingenting galt med 🎄"],
+      saR: ["Lekker! Helt riktig 🇿🇦", "Baie goed! Riktig svar 🇿🇦", "Sharp sharp! Du kan Sør-Afrika 🇿🇦", "Yebo! Det stemmer 🇿🇦"],
+      streak3: "Tre riktige på rad! Du er varm som peisen 🔥",
+      streak5: "Fem på rad! Er du en nisse i forkledning? 🎅",
+      streak10: "Ti på rad! Dette er rene julemirakelet 🌟",
+      ms1: "Første luke er åpnet! Julestemningen er i gang 🎉",
+      msQuarter: "En fjerdedel ferdig! Ta en pepperkake og fortsett 🍪",
+      msHalf: "Halvveis! Nissen har spent på seg skiene 🎿",
+      msThree: "Tre fjerdedeler! Nå lukter det jul ⭐",
+      msLast: "Bare én luke igjen! Spenningen stiger 🥁",
       error: "Noe gikk galt", tryAgain: "Prøv igjen.",
       noConn: "Fikk ikke kontakt", noConnAnswer: "Sjekk internettforbindelsen og velg svaret på nytt.",
       noConnStart: "Fikk ikke kontakt med quizen. Sjekk internettforbindelsen og prøv igjen.",
@@ -200,7 +242,7 @@
     },
     en: {
       title: "Christmas Quiz for Songdalen",
-      subtitle: "24 doors, 24 questions about Christmas and our village",
+      subtitle: "{n} doors with questions about Christmas, Songdalen and South Africa",
       loading: "Loading the Christmas quiz ...",
       welcome: "Welcome to the Christmas quiz!",
       intro: "Open the doors in any order you like and answer the question behind each one. You can take part on your own or as a family. Each person or family can submit once. Your answers are saved as you go, so you can take a break and continue later. There are no prizes, the quiz is just for fun. But every year we announce a winner, just for the fun of it!",
@@ -212,8 +254,21 @@
       resumeNote: "Started on another device? Enter the same email or mobile number and you will carry on where you left off.",
       finish: "Submit my answers now", close: "Close the door", retry: "Try again",
       foot: "Merry Christmas and a Happy New Year!",
+      hofTitle: "Christmas quiz winners", lastWinner: "Last year's winner:",
+      hofNote: "There are no prizes, but this year's winner gets a place here and is announced on Facebook!",
       points: "Points", opened: "Opened", of: "of", door: "Door",
-      checking: "Checking your answer ...", right: "Correct! 🎄", wrong: "Not quite. The answer is: ",
+      checking: "Checking your answer ...", answerIs: "The answer is: ",
+      rightR: ["Correct! Santa nods with approval 🎅", "Yes! That deserves a gingerbread biscuit 🍪", "Brilliant! You shine like the Christmas tree 🎄", "Spot on! The reindeer are stamping their hooves 🦌", "Bingo! The barn elf is impressed ✨", "Correct! You found the almond in the porridge 🥣", "Well done! Rudolph flashes his nose for you 🔴", "Super! The church bells are ringing 🔔"],
+      wrongR: ["Oops! That one landed in a snowdrift ❄️", "Nearly! Santa gives you another go on the next door 🎅", "Not quite, but you can keep the marzipan pig 🐷", "Oh dear, the porridge slipped 🙈", "That was a tricky one! The next door will be better ⭐", "Wrong, but there is nothing wrong with your Christmas spirit 🎄"],
+      saR: ["Lekker! Spot on 🇿🇦", "Baie goed! Correct 🇿🇦", "Sharp sharp! You know your South Africa 🇿🇦", "Yebo! That is right 🇿🇦"],
+      streak3: "Three in a row! You are as warm as the fireplace 🔥",
+      streak5: "Five in a row! Are you an elf in disguise? 🎅",
+      streak10: "Ten in a row! That is a true Christmas miracle 🌟",
+      ms1: "First door opened! The Christmas spirit has started 🎉",
+      msQuarter: "A quarter done! Grab a gingerbread biscuit and keep going 🍪",
+      msHalf: "Halfway! Santa has strapped on his skis 🎿",
+      msThree: "Three quarters! It smells like Christmas ⭐",
+      msLast: "Only one door left! The tension is building 🥁",
       error: "Something went wrong", tryAgain: "Please try again.",
       noConn: "No connection", noConnAnswer: "Check your internet connection and choose your answer again.",
       noConnStart: "Could not reach the quiz. Check your internet connection and try again.",
@@ -230,7 +285,7 @@
   var LETTERS = ["A", "B", "C", "D"];
   var STARS = ["", "★", "★★", "★★★"];
   var $ = function (id) { return document.getElementById(id); };
-  var lang = "nb", local = null, session = null, current = null, endState = null, startBusy = false;
+  var lang = "nb", local = null, session = null, current = null, endState = null, startBusy = false, streak = 0, toastTimer = null;
 
   function t(key) { return T[lang][key]; }
   function lvlName(l) { return t("lvl" + l); }
@@ -263,7 +318,7 @@
     store(LANG_KEY, lang);
     document.documentElement.lang = lang === "en" ? "en" : "nb";
     document.title = t("title");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = String(t(el.getAttribute("data-t"))).replace("{n}", QUESTIONS.length); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-ph]"), function (el) { el.placeholder = t(el.getAttribute("data-ph")); });
     Array.prototype.forEach.call(document.querySelectorAll(".jq-lang button"), function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === lang); });
     if (startBusy) $("jq-go").textContent = t("wait");
@@ -345,7 +400,9 @@
     }).join("");
     Array.prototype.forEach.call($("jq-opts").querySelectorAll(".jq-opt"), function (b) { b.onclick = function () { answer(b.getAttribute("data-c")); }; });
     if (st) {
-      feedback(st.correct ? "ok" : "no", "<strong>" + (st.correct ? t("right") : t("wrong") + esc(optionText(q, st.answer))) + "</strong>" + esc(st.fact[lang]));
+      var pool = st.correct ? (q.sa ? t("saR") : t("rightR")) : t("wrongR");
+      var line = pool[(st.r || 0) % pool.length];
+      feedback(st.correct ? "ok" : "no", "<strong>" + esc(line) + (st.correct ? "" : " " + t("answerIs") + esc(optionText(q, st.answer))) + "</strong>" + esc(st.fact[lang]));
       $("jq-close").classList.remove("jq-hidden");
     } else if (current.busy) {
       feedback("wait", "<strong>" + t("checking") + "</strong>");
@@ -370,7 +427,10 @@
           if (res.code === "finished" || res.code === "closed") { $("jq-modal").classList.remove("open"); return finishFlow(); }
           req.msg = { title: "error", text: res.message || t("tryAgain") };
         } else {
-          session.answered[res.qid] = { choice: res.choice, correct: res.correct, answer: res.answer, fact: res.fact };
+          session.answered[res.qid] = { choice: res.choice, correct: res.correct, answer: res.answer, fact: res.fact, r: Math.floor(Math.random() * 100) };
+          streak = res.correct ? streak + 1 : 0;
+          if (res.correct && current === req) confetti();
+          if (res.correct && (streak === 3 || streak === 5 || streak === 10)) toast(t("streak" + streak), true);
         }
         if (current === req) { renderModal(); if (res.ok) $("jq-close").focus(); }
       })
@@ -384,6 +444,7 @@
     $("jq-modal").classList.remove("open");
     current = null;
     renderBar(); renderGrid();
+    milestone(answeredCount());
     if (answeredCount() === QUESTIONS.length) setTimeout(finishFlow, 300);
   };
   $("jq-finish").onclick = function () {
@@ -392,6 +453,35 @@
     finishFlow();
   };
 
+  function toast(msg, gold) {
+    var el = $("jq-toast");
+    el.textContent = msg;
+    el.classList.toggle("gold", !!gold);
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3200);
+  }
+  function milestone(n) {
+    var total = QUESTIONS.length, key = null;
+    if (n === 1) key = "ms1";
+    else if (n === Math.round(total / 4)) key = "msQuarter";
+    else if (n === Math.round(total / 2)) key = "msHalf";
+    else if (n === Math.round(total * 3 / 4)) key = "msThree";
+    else if (n === total - 1) key = "msLast";
+    if (key) toast(t(key), false);
+  }
+  function confetti() {
+    var card = document.querySelector(".jq-q"), colors = ["#b3202a", "#1f5c3a", "#d4a017", "#ffffff"];
+    for (var i = 0; i < 26; i++) {
+      var c = document.createElement("span");
+      c.className = "jq-confetti";
+      c.style.left = Math.random() * 100 + "%";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = Math.random() * 0.25 + "s";
+      card.appendChild(c);
+      setTimeout(function (el) { return function () { el.remove(); }; }(c), 1700);
+    }
+  }
   function endScreen(state) { endState = state; show("jq-end"); renderEnd(); }
   function renderEnd() {
     var s = endState, title = "", big = "", text = "", retry = false;
