@@ -8,121 +8,264 @@
   .jq, .jq * { box-sizing: border-box; }
   .jq {
     --red: #b3202a; --red-dark: #8a1820; --green: #1f5c3a; --green-dark: #163f29;
-    --gold: #d4a017; --cream: #fbf7f0; --ink: #23201c; --muted: #6b645b;
+    --gold: #d4a017; --gold-light: #f3d27a; --cream: #fbf7f0; --ink: #23201c; --muted: #6b645b;
+    --page-text: #6b645b; --title: #b3202a;
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink); background: var(--cream);
-    position: relative; overflow: hidden; border-radius: 14px;
-    max-width: 1100px; margin: 0 auto; min-height: 640px;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(212,160,23,.10) 0 120px, transparent 121px),
+      radial-gradient(circle at 88% 14%, rgba(179,32,42,.07) 0 160px, transparent 161px),
+      linear-gradient(180deg, #fdfaf4 0%, #f6efe2 100%);
+    position: relative; overflow: hidden; border-radius: 18px;
+    max-width: 1180px; margin: 0 auto; min-height: 640px;
+    box-shadow: 0 10px 40px rgba(60,40,20,.12);
+    transition: background .8s;
   }
-  .jq-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-  .jq-wrap { position: relative; z-index: 1; padding: 28px 22px 34px; }
-  .jq-lang { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
-  .jq-lang button { cursor: pointer; border: 1px solid #d9cdb8; background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
-  .jq-lang button.active { background: var(--green); border-color: var(--green); color: #fff; }
-  .jq-head { text-align: center; margin-bottom: 18px; }
-  .jq-head h1 { font-family: Georgia, "Times New Roman", serif; color: var(--red); font-size: clamp(30px, 5vw, 48px); margin: 0 0 4px; letter-spacing: .5px; }
-  .jq-head p { margin: 0; color: var(--muted); font-size: 16px; }
-  .jq-garland { height: 10px; margin: 14px auto 0; max-width: 420px; border-radius: 6px;
-    background: repeating-linear-gradient(90deg, var(--red) 0 22px, var(--green) 22px 44px, var(--gold) 44px 66px); }
+  .jq::after {
+    content: ""; position: absolute; left: -5%; right: -5%; bottom: -40px; height: 150px; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 30% 70px at 15% 100%, #ffffff 98%, transparent 100%),
+      radial-gradient(ellipse 35% 90px at 50% 100%, #fffdf9 98%, transparent 100%),
+      radial-gradient(ellipse 30% 75px at 85% 100%, #ffffff 98%, transparent 100%);
+    filter: drop-shadow(0 -4px 6px rgba(120,100,70,.08));
+  }
 
-  .jq-card { background: #fff; border: 1px solid #eadfcd; border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(60,40,20,.08); }
-  .jq-start { max-width: 620px; margin: 0 auto; }
-  .jq-start h2, .jq-end h2 { margin: 0 0 8px; font-family: Georgia, serif; }
+  /* Night mode with stars and nordlys */
+  .jq.night { --page-text: #c9d3e6; --title: #ffd7d9;
+    background:
+      radial-gradient(1.5px 1.5px at 10% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 22% 30%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 35% 8%, #fff 99%, transparent), radial-gradient(1px 1px at 48% 22%, #fff 99%, transparent),
+      radial-gradient(2px 2px at 62% 10%, #fff 99%, transparent), radial-gradient(1px 1px at 74% 28%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 86% 6%, #fff 99%, transparent), radial-gradient(1px 1px at 93% 34%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 5% 45%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 55% 40%, #fff 99%, transparent),
+      linear-gradient(180deg, #08112a 0%, #13254a 45%, #1d3260 100%);
+  }
+  .jq-aurora { position: absolute; left: -10%; right: -10%; top: -60px; height: 420px; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s; filter: blur(38px); }
+  .jq.night .jq-aurora { opacity: .75; }
+  .jq-aurora span { position: absolute; top: 40px; width: 60%; height: 220px; border-radius: 50%; mix-blend-mode: screen; }
+  .jq-aurora span:nth-child(1) { left: 5%; background: linear-gradient(90deg, rgba(46,230,160,0), rgba(46,230,160,.85), rgba(46,230,160,0)); animation: jq-aurora1 14s ease-in-out infinite alternate; }
+  .jq-aurora span:nth-child(2) { left: 35%; top: 70px; background: linear-gradient(90deg, rgba(120,90,255,0), rgba(120,90,255,.65), rgba(120,90,255,0)); animation: jq-aurora2 18s ease-in-out infinite alternate; }
+  .jq-aurora span:nth-child(3) { left: 20%; top: 10px; background: linear-gradient(90deg, rgba(60,200,255,0), rgba(60,200,255,.55), rgba(60,200,255,0)); animation: jq-aurora1 22s ease-in-out infinite alternate-reverse; }
+  @keyframes jq-aurora1 { 0% { transform: translateX(-8%) skewX(-18deg) scaleY(.7); } 100% { transform: translateX(14%) skewX(14deg) scaleY(1.15); } }
+  @keyframes jq-aurora2 { 0% { transform: translateX(10%) skewX(16deg) scaleY(1); } 100% { transform: translateX(-12%) skewX(-12deg) scaleY(.7); } }
+
+  .jq-snow, .jq-fx { position: absolute; inset: 0; pointer-events: none; }
+  .jq-snow { z-index: 1; }
+  .jq-fx { z-index: 8; }
+  .jq-wrap { position: relative; z-index: 2; padding: 22px 22px 80px; }
+
+  .jq-topbar { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .jq-topbar button { cursor: pointer; border: 1px solid #d9cdb8; background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; transition: background .2s, transform .15s; }
+  .jq-topbar button:hover { transform: translateY(-1px); }
+  .jq-topbar button.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .jq-topbar .jq-sound { width: 40px; padding: 6px 0; font-size: 16px; }
+
+  .jq-lights { position: relative; height: 34px; margin: 0 auto 6px; max-width: 760px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .jq-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 18px; border-top: 2px solid #4a3b2a; border-radius: 50%; }
+  .jq.night .jq-lights::before { border-top-color: #8c99b5; }
+  .jq-bulb { position: relative; width: 12px; height: 18px; margin-top: 10px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #cfc6b8; opacity: .55; transition: background .4s, box-shadow .4s, opacity .4s; }
+  .jq-bulb::before { content: ""; position: absolute; top: -5px; left: 3px; width: 6px; height: 6px; background: #4a3b2a; border-radius: 2px; }
+  .jq-bulb.on { opacity: 1; animation: jq-twinkle 1.6s ease-in-out infinite; }
+  .jq-bulb.on.r { background: #e33b45; box-shadow: 0 0 12px 3px rgba(227,59,69,.7); }
+  .jq-bulb.on.g { background: #2fa565; box-shadow: 0 0 12px 3px rgba(47,165,101,.7); }
+  .jq-bulb.on.y { background: #f5c33b; box-shadow: 0 0 12px 3px rgba(245,195,59,.8); }
+  .jq-bulb.on.b { background: #4aa3e8; box-shadow: 0 0 12px 3px rgba(74,163,232,.7); }
+  .jq-bulb:nth-child(3n) { animation-delay: .5s; } .jq-bulb:nth-child(3n+1) { animation-delay: 1s; }
+  @keyframes jq-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }
+
+  .jq-head { text-align: center; margin-bottom: 18px; }
+  .jq-head h1 { font-family: Georgia, "Times New Roman", serif; color: var(--title); font-size: clamp(30px, 5vw, 50px); margin: 0 0 4px; letter-spacing: .5px; text-shadow: 0 2px 0 rgba(255,255,255,.9), 0 4px 14px rgba(179,32,42,.18); transition: color .8s; }
+  .jq.night .jq-head h1 { text-shadow: 0 0 18px rgba(255,120,130,.45), 0 2px 0 rgba(0,0,0,.4); }
+  .jq-head p { margin: 0; color: var(--page-text); font-size: 16px; }
+
+  .jq-card { background: #fff; border: 1px solid #eadfcd; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(60,40,20,.08); position: relative; }
+  .jq-start, .jq-end { max-width: 640px; margin: 0 auto; }
+  .jq-start::before, .jq-end::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 16px 16px 0 0;
+    background: repeating-linear-gradient(135deg, var(--red) 0 12px, #fff 12px 24px); }
+  .jq-start h2, .jq-end h2 { margin: 6px 0 8px; font-family: Georgia, serif; }
   .jq-start h2 { color: var(--green); }
-  .jq-start p { margin: 0 0 14px; line-height: 1.5; }
+  .jq-start p { margin: 0 0 14px; line-height: 1.55; }
   .jq-field { display: block; margin: 0 0 12px; }
   .jq-field span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
-  .jq-field input { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid #d9cdb8; border-radius: 8px; }
+  .jq-field input { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid #d9cdb8; border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
+  .jq-field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,160,23,.2); }
   .jq-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--muted); margin: 6px 0 16px; }
-  .jq-check input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
-  .jq-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 6px 0 16px; }
+  .jq-check input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--green); }
+  .jq-legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 6px 0 16px; }
+  .jq-legend > span { background: #faf5ec; border: 1px solid #eee2cc; border-radius: 999px; padding: 4px 10px; }
   .jq-legend b { color: var(--gold); }
-  .jq-error { color: var(--red-dark); background: #fbeaea; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 15px; }
-  .jq-btn { cursor: pointer; border: none; border-radius: 10px; padding: 12px 20px; font-size: 16px; font-weight: 600; }
+  .jq-error { color: var(--red-dark); background: #fbeaea; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 15px; }
+  .jq-btn { cursor: pointer; border: none; border-radius: 12px; padding: 12px 22px; font-size: 16px; font-weight: 700; transition: transform .15s, box-shadow .15s, background .2s; }
   .jq-btn:disabled { opacity: .6; cursor: default; }
-  .jq-btn-primary { background: var(--red); color: #fff; }
-  .jq-btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+  .jq-btn-primary { background: linear-gradient(180deg, #c6303a, var(--red)); color: #fff; box-shadow: 0 4px 0 var(--red-dark), 0 6px 14px rgba(179,32,42,.3); }
+  .jq-btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--red-dark), 0 10px 18px rgba(179,32,42,.3); }
+  .jq-btn-primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
   .jq-btn-ghost { background: #f1ebe0; color: var(--ink); }
   .jq-btn-ghost:hover { background: #e7dece; }
-  .jq-btn-small { padding: 8px 12px; font-size: 14px; }
+  .jq-btn-small { padding: 8px 14px; font-size: 14px; }
   .jq-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .jq-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
 
   .jq-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 18px; }
-  .jq-score { background: #fff; border: 2px solid #eadfcd; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 15px; }
+  .jq-score { background: #fff; border: 2px solid #eadfcd; border-radius: 999px; padding: 7px 16px; font-weight: 600; font-size: 15px; box-shadow: 0 2px 6px rgba(60,40,20,.06); }
   .jq-score span { color: var(--red); margin-left: 6px; }
+  .jq-score.bump { animation: jq-bump .5s ease; }
+  @keyframes jq-bump { 30% { transform: scale(1.18); border-color: var(--gold); } 100% { transform: scale(1); } }
 
-  .jq-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  /* Grid and tree */
+  .jq-play { display: grid; grid-template-columns: 1fr 220px; gap: 18px; align-items: start; }
+  .jq-tree { position: sticky; top: 12px; text-align: center; }
+  .jq-tree svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .jq-tree-cap { font-size: 13px; color: var(--page-text); margin-top: 4px; font-weight: 600; }
+  .jq-ball { transform-box: fill-box; transform-origin: center; }
+  .jq-ball.new { animation: jq-ballpop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes jq-ballpop { from { transform: scale(0); } to { transform: scale(1); } }
+  .jq-star { fill: #8f8a7e; transition: fill .6s, filter .6s; transform-box: fill-box; transform-origin: center; }
+  .jq-star.lit { fill: #ffd54a; filter: drop-shadow(0 0 8px rgba(255,213,74,.95)); animation: jq-spin 3s ease-in-out infinite alternate; }
+  @keyframes jq-spin { from { transform: scale(1) rotate(-6deg); } to { transform: scale(1.12) rotate(6deg); } }
+  @media (max-width: 820px) {
+    .jq-play { grid-template-columns: 1fr; }
+    .jq-tree { position: static; order: -1; width: 150px; margin: 0 auto; }
+  }
+
+  .jq-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; perspective: 900px; }
   @media (max-width: 1000px) { .jq-grid { grid-template-columns: repeat(6, 1fr); } }
   @media (max-width: 820px) { .jq-grid { grid-template-columns: repeat(4, 1fr); } }
-  @media (max-width: 480px) { .jq-grid { grid-template-columns: repeat(3, 1fr); } .jq-wrap { padding: 20px 12px; } }
+  @media (max-width: 480px) { .jq-grid { grid-template-columns: repeat(3, 1fr); } .jq-wrap { padding: 18px 12px 80px; } }
   .jq-door { aspect-ratio: 1 / 1; border: none; border-radius: 12px; cursor: pointer; position: relative;
-    color: #fff; font-family: Georgia, serif; font-size: clamp(22px, 3.2vw, 34px); font-weight: 700;
-    box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.15); transition: transform .15s; }
-  .jq-door:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); }
-  .jq-door.c0 { background: var(--red); } .jq-door.c1 { background: var(--green); } .jq-door.c2 { background: #9c6b1e; }
-  .jq-door .jq-stars { position: absolute; bottom: 6px; left: 0; right: 0; font-size: 12px; color: var(--gold); letter-spacing: 2px; }
-  .jq-door:disabled { cursor: default; font-size: 14px; font-family: inherit; }
-  .jq-door.right { background: #e6f3ea; color: var(--green-dark); box-shadow: inset 0 0 0 3px var(--green); }
-  .jq-door.wrong { background: #fbeaea; color: var(--red-dark); box-shadow: inset 0 0 0 3px var(--red); }
-  .jq-door .jq-mark { display: block; font-size: 26px; line-height: 1; margin-bottom: 4px; }
+    color: #fff; font-family: Georgia, serif; font-size: clamp(22px, 3.2vw, 34px); font-weight: 700; text-shadow: 0 2px 3px rgba(0,0,0,.25);
+    box-shadow: inset 0 0 0 4px rgba(255,255,255,.18), 0 5px 0 rgba(0,0,0,.18), 0 8px 14px rgba(0,0,0,.12);
+    transition: transform .2s; transform-origin: left center; }
+  .jq-door::before { content: ""; position: absolute; inset: 8px; border: 2px dashed rgba(255,255,255,.35); border-radius: 8px; pointer-events: none; }
+  .jq-door:hover:not(:disabled) { transform: translateY(-3px) rotate(-1.5deg); }
+  .jq-door.c0 { background: linear-gradient(145deg, #c93440, #9e1b25); }
+  .jq-door.c1 { background: linear-gradient(145deg, #2a7a4d, #174a2f); }
+  .jq-door.c2 { background: linear-gradient(145deg, #b8862c, #8a6018); }
+  .jq-door.gift::after { content: ""; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 44%, rgba(243,210,122,.85) 44% 56%, transparent 56%), linear-gradient(0deg, transparent 44%, rgba(243,210,122,.85) 44% 56%, transparent 56%); opacity: .55; }
+  .jq-door .jq-num { position: relative; z-index: 1; }
+  .jq-door .jq-stars { position: absolute; bottom: 7px; left: 0; right: 0; font-size: 11px; color: var(--gold-light); letter-spacing: 2px; z-index: 1; }
+  .jq-door .jq-flag { position: absolute; top: 5px; right: 6px; font-size: 16px; line-height: 1; z-index: 1; text-shadow: none; }
+  .jq-motif { position: absolute; pointer-events: none; z-index: 0; }
+  .jq-motif.oak { left: 7px; bottom: 7px; width: 30%; height: 30%; opacity: .32;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 1.5c-1.3 1.3-2.6 1.6-2.4 3.3-1.6-.7-3 .2-2.5 1.9-1.7 0-2.5 1.4-1.6 2.8-1.4.5-1.6 2-.4 2.9-1.1 1-.6 2.4.8 2.7-.5 1.4.7 2.4 2 1.9l2.8 1.2-1 6.3h1.2l1.1-5.6 1.1 5.6h1.2l-1-6.3 2.8-1.2c1.3.5 2.5-.5 2-1.9 1.4-.3 1.9-1.7.8-2.7 1.2-.9 1-2.4-.4-2.9.9-1.4.1-2.8-1.6-2.8.5-1.7-.9-2.6-2.5-1.9C14.6 3.1 13.3 2.8 12 1.5z'/%3E%3C/svg%3E") no-repeat center / contain; }
+  .jq-motif.sun { inset: 0; border-radius: 12px; opacity: .22;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, #fff3b0 0deg 8deg, transparent 8deg 22deg);
+    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 18%, #000 19% 70%, transparent 71%);
+            mask: radial-gradient(circle at 50% 50%, transparent 0 18%, #000 19% 70%, transparent 71%); }
+  .jq-door.golden { background: linear-gradient(135deg, #f8e08e 0%, #d9a520 35%, #fff1b8 50%, #c48a12 65%, #f3cf63 100%); background-size: 250% 250%; color: #5a3b00; text-shadow: 0 1px 0 rgba(255,255,255,.6);
+    box-shadow: inset 0 0 0 3px #fff6cf, 0 0 18px rgba(255,200,60,.75), 0 5px 0 rgba(120,80,0,.35); animation: jq-shimmer 3.5s linear infinite; }
+  .jq-door.golden::before { border-color: rgba(120,80,0,.35); }
+  .jq-door.golden .jq-stars { color: #7a5200; }
+  .jq-door .jq-spark { position: absolute; top: 4px; left: 6px; font-size: 15px; z-index: 1; text-shadow: none; }
+  @keyframes jq-shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 250% 50%; } }
+  .jq-door.opening { animation: jq-swing .38s ease-in forwards; }
+  @keyframes jq-swing { to { transform: rotateY(-80deg); box-shadow: 0 0 0 rgba(0,0,0,0); } }
+  .jq-door:disabled { cursor: default; font-size: 13px; font-family: inherit; text-shadow: none; animation: none; }
+  .jq-door:disabled::before { border-color: transparent; }
+  .jq-door.right { background: linear-gradient(145deg, #eef8f1, #dcefe3); color: var(--green-dark); box-shadow: inset 0 0 0 3px var(--green); }
+  .jq-door.wrong { background: linear-gradient(145deg, #f2f6fb, #e3ebf4); color: #4b5d73; box-shadow: inset 0 0 0 3px #9fb3c8; }
+  .jq-door .jq-mark { display: block; font-size: 28px; line-height: 1; margin-bottom: 4px; }
 
-  .jq-modal { position: fixed; inset: 0; background: rgba(35,25,15,.55); display: none; align-items: center; justify-content: center; z-index: 5; padding: 16px; }
+  .jq-peek { position: absolute; left: 50%; top: -30px; font-size: 34px; line-height: 1; z-index: 3; cursor: pointer; transform: translateX(-50%) translateY(26px); opacity: 0;
+    animation: jq-peek 4.8s ease-in-out forwards; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); text-shadow: none; }
+  @keyframes jq-peek { 0% { transform: translateX(-50%) translateY(26px); opacity: 0; } 12%, 80% { transform: translateX(-50%) translateY(0) rotate(-8deg); opacity: 1; } 45% { transform: translateX(-50%) translateY(-2px) rotate(8deg); } 100% { transform: translateX(-50%) translateY(26px); opacity: 0; } }
+
+  .jq-modal { position: fixed; inset: 0; background: rgba(35,25,15,.55); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; z-index: 6; padding: 16px; }
   .jq-modal.open { display: flex; }
-  .jq-q { max-width: 640px; width: 100%; max-height: 100%; overflow: auto; }
+  .jq-q { max-width: 640px; width: 100%; max-height: 100%; overflow: auto; position: relative; border-top: 6px solid var(--red); }
+  .jq-modal.open .jq-q { animation: jq-pop .3s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes jq-pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .jq-q.sa { border-top-color: #007749; }
+  .jq-q.golden { border-top-color: #e2b12c; box-shadow: 0 0 0 3px rgba(226,177,44,.35), 0 8px 24px rgba(60,40,20,.2); }
+  .jq-golden-note { display: none; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: linear-gradient(90deg, #fff4cc, #ffe7a0); color: #6b4a00; font-weight: 700; font-size: 14px; }
+  .jq-q.golden .jq-golden-note { display: block; }
   .jq-q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--muted); gap: 8px; }
-  .jq-cat { background: #f1ebe0; border-radius: 999px; padding: 4px 10px; font-weight: 600; color: var(--green); }
+  .jq-cat { background: #f1ebe0; border-radius: 999px; padding: 4px 12px; font-weight: 700; color: var(--green); }
   .jq-q h3 { font-family: Georgia, serif; font-size: clamp(20px, 3vw, 26px); margin: 6px 0 16px; line-height: 1.3; }
   .jq-opts { display: grid; gap: 10px; }
-  .jq-opt { text-align: left; padding: 14px 16px; font-size: 17px; border-radius: 10px; border: 2px solid #e4d9c6; background: #fffdf9; cursor: pointer; color: var(--ink); }
-  .jq-opt:hover:not(:disabled) { border-color: var(--gold); background: #fff8e6; }
+  .jq-opt { text-align: left; padding: 14px 16px; font-size: 17px; border-radius: 12px; border: 2px solid #e4d9c6; background: #fffdf9; cursor: pointer; color: var(--ink); transition: transform .15s, border-color .2s, background .2s; }
+  .jq-opt:hover:not(:disabled) { border-color: var(--gold); background: #fff8e6; transform: translateX(4px); }
   .jq-opt:disabled { cursor: default; }
-  .jq-opt.right { border-color: var(--green); background: #e6f3ea; font-weight: 600; }
-  .jq-opt.wrong { border-color: var(--red); background: #fbeaea; }
-  .jq-opt .jq-letter { display: inline-block; width: 26px; font-weight: 700; color: var(--red); }
-  .jq-feedback { margin-top: 16px; padding: 14px 16px; border-radius: 10px; display: none; line-height: 1.5; }
-  .jq-feedback.show { display: block; }
+  .jq-opt.right { border-color: var(--green); background: #e6f3ea; font-weight: 600; animation: jq-glow 1s ease; }
+  .jq-opt.wrong { border-color: var(--red); background: #fbeaea; animation: jq-shake .45s ease; }
+  @keyframes jq-glow { 0% { box-shadow: 0 0 0 0 rgba(31,92,58,.5); } 100% { box-shadow: 0 0 0 14px rgba(31,92,58,0); } }
+  @keyframes jq-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .jq-opt .jq-letter { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-right: 10px; border-radius: 50%; background: #f6ecd9; font-weight: 700; color: var(--red); font-size: 14px; }
+  .jq-feedback { margin-top: 16px; padding: 14px 16px; border-radius: 12px; display: none; line-height: 1.5; }
+  .jq-feedback.show { display: block; animation: jq-pop .3s ease; }
   .jq-feedback.ok { background: #e6f3ea; border-left: 5px solid var(--green); }
   .jq-feedback.no { background: #fbeaea; border-left: 5px solid var(--red); }
   .jq-feedback.wait { background: #f6f1e7; border-left: 5px solid var(--gold); }
   .jq-feedback strong { display: block; margin-bottom: 4px; }
   .jq-q-foot { margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px; }
 
-  .jq-end { max-width: 620px; margin: 0 auto; text-align: center; }
+  .jq-end { text-align: center; }
   .jq-end h2 { color: var(--red); font-size: 34px; }
   .jq-end p { line-height: 1.55; }
-  .jq-big { font-family: Georgia, serif; font-size: 56px; color: var(--green); font-weight: 700; margin: 10px 0; }
+  .jq-big { font-family: Georgia, serif; font-size: 60px; color: var(--green); font-weight: 700; margin: 10px 0 0; }
+  .jq-breakdown { color: var(--muted); font-weight: 600; margin: 2px 0 12px; }
+
+  /* Santa tracker */
+  .jq-santa { max-width: 900px; margin: 24px auto 0; overflow: hidden; border-top: 6px solid var(--red); }
+  .jq-santa h3 { margin: 0 0 4px; font-family: Georgia, serif; color: var(--red); font-size: 22px; }
+  .jq-santa-status { font-size: 18px; font-weight: 700; color: var(--green); margin: 6px 0 2px; }
+  .jq-santa-sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; min-height: 1.2em; }
+  .jq-santa-count { font-family: Georgia, serif; font-size: clamp(18px, 4.5vw, 26px); color: var(--ink); margin: 4px 0 10px; }
+  .jq-route { position: relative; overflow-x: auto; padding: 34px 6px 6px; scrollbar-width: thin; }
+  .jq-route-line { position: relative; display: flex; min-width: max-content; }
+  .jq-route-line::before { content: ""; position: absolute; left: 30px; right: 30px; top: 7px; border-top: 3px dashed #d8c9ad; }
+  .jq-stop { position: relative; width: 84px; flex: none; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.25; }
+  .jq-stop i { display: block; width: 16px; height: 16px; margin: 0 auto 6px; border-radius: 50%; background: #fff; border: 3px solid #d8c9ad; position: relative; z-index: 1; }
+  .jq-stop.done i { background: var(--green); border-color: var(--green); }
+  .jq-stop.home i { background: #fff; border-color: var(--red); }
+  .jq-stop.here i { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 6px rgba(212,160,23,.25); }
+  .jq-stop b { display: block; color: var(--ink); font-size: 11px; }
+  .jq-stop small { display: block; font-size: 10px; }
+  .jq-sleigh { position: absolute; top: -30px; font-size: 26px; transform: translateX(-50%) scaleX(-1); transition: left 1s linear; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .jq-santa-gifts { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .jq-santa-gifts b { color: var(--red); }
+
+  .jq-hof { max-width: 640px; margin: 22px auto 0; background: linear-gradient(180deg, #fffaf0, #fff4dc); border: 1px solid #ecd9a8; border-radius: 16px; padding: 16px 20px; text-align: center; box-shadow: 0 6px 18px rgba(156,107,30,.12); }
+  .jq-hof h3 { margin: 0 0 6px; font-family: Georgia, serif; color: #9c6b1e; font-size: 20px; }
+  .jq-hof ul { list-style: none; padding: 0; margin: 6px 0 0; }
+  .jq-hof li { margin: 4px 0; color: var(--muted); font-size: 15px; }
+  .jq-hof li.recent { font-size: 18px; font-weight: 700; color: var(--green); }
+
   .jq-toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -140%); z-index: 9;
     background: var(--green); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 16px;
     box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: transform .35s ease, opacity .35s ease; opacity: 0; max-width: 92%; text-align: center; }
   .jq-toast.show { transform: translate(-50%, 0); opacity: 1; }
-  .jq-toast.gold { background: var(--gold); color: #2b1d00; }
-  .jq-q { position: relative; }
+  .jq-toast.gold { background: linear-gradient(90deg, #e7b52c, var(--gold)); color: #2b1d00; }
   .jq-confetti { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: jq-fall 1.3s ease-in forwards; }
   @keyframes jq-fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
-  .jq-hof { max-width: 620px; margin: 18px auto 0; background: #fffaf0; border: 1px solid #ecd9a8; border-radius: 14px; padding: 16px 20px; text-align: center; }
-  .jq-hof h3 { margin: 0 0 6px; font-family: Georgia, serif; color: #9c6b1e; font-size: 20px; }
-  .jq-hof .jq-champ { font-size: 18px; font-weight: 700; color: var(--green); margin: 4px 0; }
-  .jq-hof ul { list-style: none; padding: 0; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-  .jq-hof li { margin: 2px 0; }
   .jq-hidden { display: none !important; }
-  .jq-foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+  .jq-foot { text-align: center; color: var(--page-text); font-size: 13px; margin-top: 22px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jq *, .jq *::before, .jq *::after { animation: none !important; transition: none !important; }
+    .jq-peek { opacity: 1; transform: translateX(-50%); }
+  }
 </style>
 </head>
 <body style="margin:0;padding:16px;background:#f3ece0;">
 
 <div class="jq" id="jq">
+  <div class="jq-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
   <canvas class="jq-snow" id="jq-snow"></canvas>
+  <canvas class="jq-fx" id="jq-fx"></canvas>
   <div class="jq-wrap">
-    <div class="jq-lang" role="group" aria-label="Språk / Language">
+    <div class="jq-topbar" role="group" aria-label="Språk / Language">
+      <button type="button" class="jq-sound" id="jq-sound"></button>
       <button type="button" data-lang="nb">Norsk</button>
       <button type="button" data-lang="en">English</button>
     </div>
 
+    <div class="jq-lights" id="jq-lights" aria-hidden="true"></div>
+
     <header class="jq-head">
       <h1 data-t="title"></h1>
       <p data-t="subtitle"></p>
-      <div class="jq-garland"></div>
     </header>
 
     <section id="jq-loading" class="jq-card jq-start">
@@ -136,6 +279,10 @@
         <span><b>★</b> <span data-t="lvl1long"></span></span>
         <span><b>★★</b> <span data-t="lvl2"></span></span>
         <span><b>★★★</b> <span data-t="lvl3"></span></span>
+        <span>🇿🇦 <span data-t="legendSa"></span></span>
+        <span>🍂 <span data-t="legendOak"></span></span>
+        <span>✨ <span data-t="legendGold"></span></span>
+        <span>🎅 <span data-t="legendNisse"></span></span>
       </div>
       <div id="jq-start-error" class="jq-error jq-hidden"></div>
       <label class="jq-field"><span data-t="nameLabel"></span><input id="jq-name" type="text" maxlength="60" autocomplete="name" data-ph="namePh"></label>
@@ -147,28 +294,57 @@
 
     <section id="jq-game" class="jq-hidden">
       <div class="jq-bar" id="jq-bar"></div>
-      <div class="jq-grid" id="jq-grid"></div>
-      <div class="jq-row" style="justify-content:center;margin-top:20px;">
-        <button class="jq-btn jq-btn-ghost jq-btn-small" id="jq-finish" data-t="finish"></button>
+      <div class="jq-play">
+        <div>
+          <div class="jq-grid" id="jq-grid"></div>
+          <div class="jq-row" style="justify-content:center;margin-top:22px;">
+            <button class="jq-btn jq-btn-ghost jq-btn-small" id="jq-finish" data-t="finish"></button>
+          </div>
+        </div>
+        <aside class="jq-tree" aria-hidden="true">
+          <svg viewBox="0 0 200 270" id="jq-tree-svg">
+            <defs>
+              <linearGradient id="jq-g-tree" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2f8a55"/><stop offset="1" stop-color="#18472d"/>
+              </linearGradient>
+            </defs>
+            <rect x="88" y="232" width="24" height="30" rx="3" fill="#7a4a24"/>
+            <polygon points="100,36 150,110 50,110" fill="url(#jq-g-tree)"/>
+            <polygon points="100,70 168,170 32,170" fill="url(#jq-g-tree)"/>
+            <polygon points="100,118 188,238 12,238" fill="url(#jq-g-tree)"/>
+            <path d="M58 100 Q100 122 140 98 M44 158 Q100 186 156 156 M28 224 Q100 256 172 222" fill="none" stroke="#f3d27a" stroke-width="2" stroke-dasharray="3 5" opacity=".8"/>
+            <g id="jq-balls"></g>
+            <polygon class="jq-star" id="jq-star" points="100,8 106.5,24 123,24 110,34 115,50 100,40.5 85,50 90,34 77,24 93.5,24"/>
+          </svg>
+          <div class="jq-tree-cap" id="jq-tree-cap"></div>
+        </aside>
       </div>
     </section>
 
     <section id="jq-end" class="jq-card jq-end jq-hidden">
       <h2 id="jq-end-title"></h2>
       <div class="jq-big" id="jq-end-score"></div>
+      <div class="jq-breakdown" id="jq-end-breakdown"></div>
       <p id="jq-end-text"></p>
       <button class="jq-btn jq-btn-primary jq-hidden" id="jq-retry" data-t="retry"></button>
+    </section>
+
+    <section class="jq-card jq-santa" id="jq-santa">
+      <h3>🎅 <span data-t="santaTitle"></span></h3>
+      <div class="jq-santa-status" id="jq-santa-status"></div>
+      <div class="jq-santa-count" id="jq-santa-count"></div>
+      <div class="jq-santa-sub" id="jq-santa-sub"></div>
+      <div class="jq-route" id="jq-route"><div class="jq-route-line" id="jq-route-line"></div></div>
+      <div class="jq-santa-gifts" id="jq-santa-gifts"></div>
+      <p class="jq-note" data-t="santaNote"></p>
     </section>
 
     {% if winners %}
     <section class="jq-hof" id="jq-hof">
       <h3>🏆 <span data-t="hofTitle"></span></h3>
-      <div class="jq-champ"><span data-t="lastWinner"></span> {{ winners[0].name }} ({{ winners[0].year }})</div>
-      {% if winners|length > 1 %}
       <ul>
-        {% for w in winners[1:] %}<li>{{ w.year }}: {{ w.name }}</li>{% endfor %}
+        {% for w in winners %}<li data-year="{{ w.year }}"{% if loop.first %} class="recent"{% endif %}><span class="jq-wlabel"></span> {{ w.name }}</li>{% endfor %}
       </ul>
-      {% endif %}
       <p class="jq-note" data-t="hofNote"></p>
     </section>
     {% endif %}
@@ -179,7 +355,8 @@
   <div class="jq-toast" id="jq-toast" role="status" aria-live="polite"></div>
 
   <div class="jq-modal" id="jq-modal">
-    <div class="jq-card jq-q">
+    <div class="jq-card jq-q" id="jq-qcard">
+      <div class="jq-golden-note" data-t="goldenNote"></div>
       <div class="jq-q-top">
         <span class="jq-cat" id="jq-cat"></span>
         <span id="jq-meta"></span>
@@ -198,17 +375,22 @@
 (function () {
   var QUESTIONS = {{ questions|tojson }};
   var CLOSED = {{ 'true' if closed else 'false' }};
+  var CURRENT_YEAR = {{ current_year }};
   var STORE_KEY = "julequiz-songdalen-2026";
   var LANG_KEY = "julequiz-songdalen-lang";
+  var SOUND_KEY = "julequiz-songdalen-sound";
+  var PARAMS = new URLSearchParams(window.location.search);
 
   var T = {
     nb: {
       title: "Julequiz for Songdalen",
-      subtitle: "{n} luker med spørsmål om jul, Songdalen og Sør-Afrika",
+      subtitle: "{n} luker med spørsmål om jul, Songdalen og jul i Sør-Afrika",
       loading: "Laster julequizen ...",
       welcome: "Velkommen til julequiz!",
       intro: "Åpne lukene i den rekkefølgen du vil, og svar på spørsmålet bak hver luke. Du kan delta alene eller som familie. Hver person eller familie kan levere én gang. Svarene lagres underveis, så du kan ta en pause og fortsette senere. Det er ingen premier, julequizen er bare for moro skyld. Men hvert år kårer vi en vinner, bare for gøy!",
       lvl1long: "Lett (fint for barna)", lvl1: "Lett", lvl2: "Middels", lvl3: "Vanskelig",
+      legendSa: "Jul i Sør-Afrika", legendOak: "Songdalen", legendGold: "Gyllen nissedør gir bonuspoeng",
+      legendNisse: "Fang nissen når han titter fram!",
       nameLabel: "Navn (person eller familie)", namePh: "F.eks. Familien Hansen",
       contactLabel: "E-post eller mobilnummer", contactPh: "Slik at du bare deltar én gang og kan fortsette senere",
       consent: "Jeg godtar at navn og kontaktinformasjon lagres. Kontaktinformasjonen brukes bare til å sikre at hver person eller familie deltar én gang, og vises aldri offentlig. Navnet til årets vinner kan bli annonsert. Opplysningene slettes når årets julequiz er ferdig.",
@@ -216,13 +398,18 @@
       resumeNote: "Har du startet på en annen enhet? Skriv inn samme e-post eller mobilnummer, så fortsetter du der du slapp.",
       finish: "Lever svarene nå", close: "Lukk luka", retry: "Prøv igjen",
       foot: "God jul og godt nytt år!",
-      hofTitle: "Julequizens vinnere", lastWinner: "Fjorårets vinner:",
+      hofTitle: "Julequizens vinnere", winThis: "Årets vinner ({y}):", winLast: "Fjorårets vinner ({y}):", winOld: "{y}:",
       hofNote: "Det er ingen premier, men årets vinner får plass her og blir annonsert på Facebook!",
-      points: "Poeng", opened: "Åpnet", of: "av", door: "Luke",
+      soundOn: "Slå av lyd", soundOff: "Slå på lyd",
+      points: "Poeng", opened: "Åpnet", of: "av", door: "Luke", caughtPill: "Fanget",
+      treeCap: "{k} julekuler på treet", treeDone: "Stjerna lyser! ⭐",
       checking: "Sjekker svaret ...", answerIs: "Svaret er: ",
+      goldenNote: "🌟 Gyllen nissedør! Riktig svar her gir ett ekstra bonuspoeng.",
+      goldenBonus: " +1 bonuspoeng 🌟",
+      caught: "Du fanget nissen! +1 bonuspoeng 🎅 ({c} av {m})",
       rightR: ["Riktig! Nissen nikker fornøyd 🎅", "Ja! Det fortjener en pepperkake 🍪", "Strålende! Du skinner som juletreet 🎄", "Helt rett! Reinsdyrene klapper med hovene 🦌", "Bingo! Fjøsnissen er imponert ✨", "Riktig! Du fant mandelen i grøten 🥣", "Bra! Rudolf blinker med nesen for deg 🔴", "Supert! Det ringer i kirkeklokkene 🔔"],
       wrongR: ["Oi! Den gikk rett i snøfonna ❄️", "Nesten! Nissen gir deg en ny sjanse på neste luke 🎅", "Ikke helt, men du får beholde marsipangrisen 🐷", "Uff, der glapp grøten 🙈", "Den var vrien! Neste luke blir bedre ⭐", "Feil, men julestemningen er det ingenting galt med 🎄"],
-      saR: ["Lekker! Helt riktig 🇿🇦", "Baie goed! Riktig svar 🇿🇦", "Sharp sharp! Du kan Sør-Afrika 🇿🇦", "Yebo! Det stemmer 🇿🇦"],
+      saR: ["Lekker! Helt riktig 🇿🇦", "Baie goed! Riktig svar 🇿🇦", "Sharp sharp! Du kan sørafrikansk jul 🇿🇦", "Yebo! Det stemmer 🇿🇦"],
       streak3: "Tre riktige på rad! Du er varm som peisen 🔥",
       streak5: "Fem på rad! Er du en nisse i forkledning? 🎅",
       streak10: "Ti på rad! Dette er rene julemirakelet 🌟",
@@ -236,17 +423,35 @@
       noConnStart: "Fikk ikke kontakt med quizen. Sjekk internettforbindelsen og prøv igjen.",
       confirmLeft: "Du har {n} luker igjen. Uåpnede luker teller som feil svar. Vil du levere nå?",
       sending: "Sender inn ...", sendingText: "Vent litt mens svarene dine registreres.",
+      pts: "poeng", breakdown: "{c} av {n} riktige + {b} bonuspoeng",
       thanks: "Takk for at du deltok!", thanksText: "Svarene dine er registrert. Det er ingen premier, men årets vinner blir annonsert når julequizen er avsluttet. God jul!",
       notSentText: "Svarene ble ikke sendt. Sjekk internettforbindelsen og prøv igjen.",
-      closedTitle: "Julequizen er stengt", closedText: "Takk til alle som var med! Årets vinner blir annonsert. God jul og godt nytt år!"
+      closedTitle: "Julequizen er stengt", closedText: "Takk til alle som var med! Årets vinner blir annonsert. God jul og godt nytt år!",
+      santaTitle: "Nissesporing",
+      santaNote: "Nissesporingen er laget for moro skyld. Ruten er hemmelig, så dette er vår beste gjetning!",
+      cdPrefix: "Nissen drar fra Nordpolen om",
+      cdFmt: "{d} dager, {h} t, {m} min, {s} s",
+      elves: ["Alvene pusser sleden til den skinner ✨", "Rudolf trener på å lyse med nesa 🔴", "Nissen sjekker lista, to ganger 📜", "Pakkeverkstedet går på høygir 🎁", "Reinsdyrene spiser ekstra havre 🦌", "Nissemor baker pepperkaker 🍪", "Sleden får nye bjeller 🔔", "Nissen prøver den røde drakten 🎅", "Alvene øver på å pakke inn gaver i blinde 🙈", "Nissen studerer kartet over Songdalen 🗺️"],
+      preSeason: "Alvene har startet forberedelsene på Nordpolen 🧝",
+      morning: "Nissen spenner for reinsdyrene! Avreise klokka 10 🦌",
+      flying: "Nissen er på vei fra {a} til {b}",
+      visiting: "Nissen deler ut gaver i {a} 🎁",
+      atHome: "Nissen er i Nodeland nå! Sjekk under juletreet 🎄",
+      toNodeland: "Kommer til Nodeland om {t}",
+      beenHere: "Nissen har vært i Songdalen! God jul 🎁",
+      sleeping: "Nissen er hjemme på Nordpolen og sover 😴 Takk for i år!",
+      gifts: "Gaver levert så langt: {g}",
+      nextDay: "neste dag"
     },
     en: {
       title: "Christmas Quiz for Songdalen",
-      subtitle: "{n} doors with questions about Christmas, Songdalen and South Africa",
+      subtitle: "{n} doors with questions about Christmas, Songdalen and Christmas in South Africa",
       loading: "Loading the Christmas quiz ...",
       welcome: "Welcome to the Christmas quiz!",
       intro: "Open the doors in any order you like and answer the question behind each one. You can take part on your own or as a family. Each person or family can submit once. Your answers are saved as you go, so you can take a break and continue later. There are no prizes, the quiz is just for fun. But every year we announce a winner, just for the fun of it!",
       lvl1long: "Easy (good for children)", lvl1: "Easy", lvl2: "Medium", lvl3: "Hard",
+      legendSa: "Christmas in South Africa", legendOak: "Songdalen", legendGold: "A golden door gives a bonus point",
+      legendNisse: "Catch Santa when he peeks out!",
       nameLabel: "Name (person or family)", namePh: "E.g. The Hansen family",
       contactLabel: "Email or mobile number", contactPh: "So you only enter once and can continue later",
       consent: "I agree that my name and contact details are stored. The contact details are used only to make sure each person or family takes part once, and are never shown publicly. The name of this year's winner may be announced. The details are deleted when this year's quiz is over.",
@@ -254,13 +459,18 @@
       resumeNote: "Started on another device? Enter the same email or mobile number and you will carry on where you left off.",
       finish: "Submit my answers now", close: "Close the door", retry: "Try again",
       foot: "Merry Christmas and a Happy New Year!",
-      hofTitle: "Christmas quiz winners", lastWinner: "Last year's winner:",
+      hofTitle: "Christmas quiz winners", winThis: "This year's winner ({y}):", winLast: "Last year's winner ({y}):", winOld: "{y}:",
       hofNote: "There are no prizes, but this year's winner gets a place here and is announced on Facebook!",
-      points: "Points", opened: "Opened", of: "of", door: "Door",
+      soundOn: "Turn sound off", soundOff: "Turn sound on",
+      points: "Points", opened: "Opened", of: "of", door: "Door", caughtPill: "Caught",
+      treeCap: "{k} baubles on the tree", treeDone: "The star is shining! ⭐",
       checking: "Checking your answer ...", answerIs: "The answer is: ",
+      goldenNote: "🌟 Golden door! A correct answer here gives one extra bonus point.",
+      goldenBonus: " +1 bonus point 🌟",
+      caught: "You caught Santa! +1 bonus point 🎅 ({c} of {m})",
       rightR: ["Correct! Santa nods with approval 🎅", "Yes! That deserves a gingerbread biscuit 🍪", "Brilliant! You shine like the Christmas tree 🎄", "Spot on! The reindeer are stamping their hooves 🦌", "Bingo! The barn elf is impressed ✨", "Correct! You found the almond in the porridge 🥣", "Well done! Rudolph flashes his nose for you 🔴", "Super! The church bells are ringing 🔔"],
       wrongR: ["Oops! That one landed in a snowdrift ❄️", "Nearly! Santa gives you another go on the next door 🎅", "Not quite, but you can keep the marzipan pig 🐷", "Oh dear, the porridge slipped 🙈", "That was a tricky one! The next door will be better ⭐", "Wrong, but there is nothing wrong with your Christmas spirit 🎄"],
-      saR: ["Lekker! Spot on 🇿🇦", "Baie goed! Correct 🇿🇦", "Sharp sharp! You know your South Africa 🇿🇦", "Yebo! That is right 🇿🇦"],
+      saR: ["Lekker! Spot on 🇿🇦", "Baie goed! Correct 🇿🇦", "Sharp sharp! You know your South African Christmas 🇿🇦", "Yebo! That is right 🇿🇦"],
       streak3: "Three in a row! You are as warm as the fireplace 🔥",
       streak5: "Five in a row! Are you an elf in disguise? 🎅",
       streak10: "Ten in a row! That is a true Christmas miracle 🌟",
@@ -274,20 +484,52 @@
       noConnStart: "Could not reach the quiz. Check your internet connection and try again.",
       confirmLeft: "You have {n} doors left. Unopened doors count as wrong answers. Do you want to submit now?",
       sending: "Submitting ...", sendingText: "Please wait while your answers are registered.",
+      pts: "points", breakdown: "{c} of {n} correct + {b} bonus points",
       thanks: "Thank you for taking part!", thanksText: "Your answers have been registered. There are no prizes, but this year's winner will be announced when the Christmas quiz has closed. Merry Christmas!",
       notSentText: "Your answers were not sent. Check your internet connection and try again.",
-      closedTitle: "The Christmas quiz is closed", closedText: "Thank you to everyone who took part! This year's winner will be announced. Merry Christmas and a Happy New Year!"
+      closedTitle: "The Christmas quiz is closed", closedText: "Thank you to everyone who took part! This year's winner will be announced. Merry Christmas and a Happy New Year!",
+      santaTitle: "Santa Tracker",
+      santaNote: "The Santa Tracker is just for fun. Santa's route is a secret, so this is our best guess!",
+      cdPrefix: "Santa leaves the North Pole in",
+      cdFmt: "{d} days, {h} h, {m} min, {s} s",
+      elves: ["The elves are polishing the sleigh until it shines ✨", "Rudolph is practising glowing with his nose 🔴", "Santa is checking his list, twice 📜", "The toy workshop is in top gear 🎁", "The reindeer are eating extra oats 🦌", "Mrs Claus is baking gingerbread 🍪", "The sleigh is getting new bells 🔔", "Santa is trying on his red suit 🎅", "The elves are practising wrapping presents blindfolded 🙈", "Santa is studying the map of Songdalen 🗺️"],
+      preSeason: "The elves have started getting ready at the North Pole 🧝",
+      morning: "Santa is harnessing the reindeer! Departure at 10 am 🦌",
+      flying: "Santa is on his way from {a} to {b}",
+      visiting: "Santa is delivering presents in {a} 🎁",
+      atHome: "Santa is in Nodeland right now! Look under the Christmas tree 🎄",
+      toNodeland: "Arriving in Nodeland in {t}",
+      beenHere: "Santa has been to Songdalen! Merry Christmas 🎁",
+      sleeping: "Santa is home at the North Pole, fast asleep 😴 See you next year!",
+      gifts: "Presents delivered so far: {g}",
+      nextDay: "next day"
     }
   };
+
+  /* Christmas Eve route, in Oslo time. Times marked "+" are on 25 December. */
+  var ROUTE = [
+    ["Nordpolen", "North Pole", "10:00"], ["Auckland", "Auckland", "11:00"], ["Sydney", "Sydney", "12:00"],
+    ["Tokyo", "Tokyo", "13:15"], ["Beijing", "Beijing", "14:15"], ["Mumbai", "Mumbai", "15:15"],
+    ["Nairobi", "Nairobi", "16:15"], ["Cape Town", "Cape Town", "17:00"], ["Johannesburg", "Johannesburg", "17:30"],
+    ["Roma", "Rome", "18:10"], ["Kristiansand", "Kristiansand", "18:45"], ["Nodeland", "Nodeland", "19:00"],
+    ["Finsland", "Finsland", "19:20"], ["Oslo", "Oslo", "19:45"], ["London", "London", "20:30"],
+    ["Reykjavik", "Reykjavik", "21:15"], ["Rio de Janeiro", "Rio de Janeiro", "22:30"], ["New York", "New York", "23:30"],
+    ["Los Angeles", "Los Angeles", "+01:30"], ["Honolulu", "Honolulu", "+02:30"], ["Nordpolen", "North Pole", "+04:00"]
+  ];
+  var NODELAND = 11, VISIT_MINUTES = 8;
 
   var QBYID = {};
   QUESTIONS.forEach(function (q) { QBYID[q.id] = q; });
   var LETTERS = ["A", "B", "C", "D"];
   var STARS = ["", "★", "★★", "★★★"];
+  var BULBS = 30, BULB_COLORS = ["r", "y", "g", "b"];
+  var BALL_COLORS = ["#e33b45", "#f5c33b", "#4aa3e8", "#ffffff", "#c06bff", "#ff8a3d"];
   var $ = function (id) { return document.getElementById(id); };
-  var lang = "nb", local = null, session = null, current = null, endState = null, startBusy = false, streak = 0, toastTimer = null;
+  var lang = "nb", local = null, session = null, current = null, endState = null;
+  var startBusy = false, streak = 0, toastTimer = null, lastScore = 0, lastBalls = 0, nisseTimer = null, ballSpots = null;
 
   function t(key) { return T[lang][key]; }
+  function fmt(s, map) { return String(s).replace(/\{(\w)\}/g, function (_, k) { return map[k] !== undefined ? map[k] : ""; }); }
   function lvlName(l) { return t("lvl" + l); }
   function shuffle(arr) {
     var a = arr.slice();
@@ -304,30 +546,183 @@
     return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
+  function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+
+  /* Time helpers. A ?santa=2026-12-24T18:30 parameter previews the page at that Oslo time. */
+  var timeOffset = 0;
+  (function () {
+    var p = PARAMS.get("santa");
+    if (!p) return;
+    var m = p.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (m) timeOffset = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 1, +m[5]) - Date.now();
+  })();
+  function nowMs() { return Date.now() + timeOffset; }
+  function osloParts(ms) {
+    var parts = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date(ms)).forEach(function (p) { parts[p.type] = +p.value; });
+    return parts;
+  }
+  function osloDec(year, day, hhmm) {
+    var h = +hhmm.slice(0, 2), m = +hhmm.slice(3, 5);
+    return Date.UTC(year, 11, day, h - 1, m);
+  }
+
+  /* Sound: all sounds are generated with the Web Audio API, no sound files needed. */
+  var audio = null, muted = read(SOUND_KEY) === "off";
+  function ctx() {
+    if (!audio) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; audio = new C(); }
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  }
+  function tone(freq, start, dur, type, vol) {
+    var a = ctx(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), at = a.currentTime + start;
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(a.destination); o.start(at); o.stop(at + dur + 0.05);
+  }
+  function bell(freq, start, dur, vol) {
+    vol = vol || 0.16;
+    tone(freq, start, dur, "sine", vol);
+    tone(freq * 2.01, start, dur * 0.6, "sine", vol * 0.35);
+    tone(freq * 3.02, start, dur * 0.3, "sine", vol * 0.15);
+  }
+  function sleighBells(start) {
+    var a = ctx(); if (!a) return;
+    for (var i = 0; i < 4; i++) {
+      var len = 0.13, buf = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate), d = buf.getChannelData(0);
+      for (var j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+      var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; f.type = "highpass"; f.frequency.value = 6500; g.gain.value = 0.22;
+      src.connect(f); f.connect(g); g.connect(a.destination);
+      src.start(a.currentTime + (start || 0) + i * 0.075);
+    }
+  }
+  var SFX = {
+    open: function () { sleighBells(0); },
+    right: function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { bell(f, i * 0.09, 0.7); }); },
+    wrong: function () { tone(330, 0, 0.25, "triangle", 0.16); tone(247, 0.22, 0.5, "triangle", 0.16); },
+    milestone: function () { bell(783.99, 0, 0.6); bell(1046.5, 0.13, 0.9); },
+    nisse: function () { [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { bell(f, i * 0.06, 0.5, 0.12); }); sleighBells(0.1); },
+    boom: function () { var a = ctx(); if (!a) return; tone(90 + Math.random() * 60, 0, 0.6, "sine", 0.18); sleighBells(0.05); },
+    jingle: function () {
+      var E = 659.25, G = 783.99, C = 523.25, D = 587.33;
+      [[E, 0, .2], [E, .22, .2], [E, .44, .4], [E, .88, .2], [E, 1.1, .2], [E, 1.32, .4],
+       [E, 1.76, .2], [G, 1.98, .2], [C, 2.2, .3], [D, 2.53, .12], [E, 2.66, .7]].forEach(function (n) { bell(n[0], n[1], n[2] + 0.35, 0.14); });
+      sleighBells(0); sleighBells(0.88); sleighBells(1.76);
+    }
+  };
+  function play(name) { if (muted) return; try { SFX[name](); } catch (e) {} }
+  function renderSound() {
+    var b = $("jq-sound");
+    b.textContent = muted ? "🔇" : "🔊";
+    b.title = muted ? t("soundOff") : t("soundOn");
+    b.setAttribute("aria-label", b.title);
+  }
+  $("jq-sound").onclick = function () {
+    muted = !muted; store(SOUND_KEY, muted ? "off" : "on"); renderSound();
+    if (!muted) play("milestone");
+  };
+
+  /* Night mode: dark sky with nordlys from 16:00 to 08:00 Oslo time. ?night=1 or ?night=0 overrides. */
+  function updateNight() {
+    var forced = PARAMS.get("night"), h = osloParts(nowMs()).hour;
+    var night = forced === "1" ? true : forced === "0" ? false : (h >= 16 || h < 8);
+    $("jq").classList.toggle("night", night);
+  }
+
+  function buildLights() {
+    var html = "";
+    for (var i = 0; i < BULBS; i++) html += '<span class="jq-bulb ' + BULB_COLORS[i % BULB_COLORS.length] + '"></span>';
+    $("jq-lights").innerHTML = html;
+  }
+  function renderLights(fraction) {
+    var lit = Math.round(fraction * BULBS);
+    Array.prototype.forEach.call($("jq-lights").children, function (b, i) { b.classList.toggle("on", i < lit); });
+  }
+
+  /* Christmas tree: one bauble per point. */
+  function seeded(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  function insideTree(x, y) {
+    var tiers = [[36, 110, 50], [70, 170, 68], [118, 238, 88]];
+    return tiers.some(function (tr) {
+      if (y < tr[0] + 14 || y > tr[1] - 6) return false;
+      var half = (y - tr[0]) / (tr[1] - tr[0]) * tr[2] - 7;
+      return Math.abs(x - 100) < half;
+    });
+  }
+  function makeBallSpots(n) {
+    var rnd = seeded(2026), spots = [], tries = 0;
+    while (spots.length < n && tries < 20000) {
+      tries++;
+      var x = 14 + rnd() * 172, y = 44 + rnd() * 192;
+      if (!insideTree(x, y)) continue;
+      var minD = tries > 8000 ? 9 : 13;
+      if (spots.some(function (s) { return Math.hypot(s[0] - x, s[1] - y) < minD; })) continue;
+      spots.push([x, y]);
+    }
+    spots.sort(function (a, b) { return b[1] - a[1]; });
+    return spots;
+  }
+  function renderTree() {
+    if (!session) return;
+    var maxPoints = QUESTIONS.length + 1 + (session.nisse_max || 3);
+    if (!ballSpots) ballSpots = makeBallSpots(maxPoints);
+    var k = Math.min(score(), ballSpots.length), html = "";
+    for (var i = 0; i < k; i++) {
+      var s = ballSpots[i], c = BALL_COLORS[i % BALL_COLORS.length];
+      html += '<g class="jq-ball' + (i >= lastBalls ? " new" : "") + '"><circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="5.2" fill="' + c + '" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>' +
+        '<circle cx="' + (s[0] - 1.6).toFixed(1) + '" cy="' + (s[1] - 1.8).toFixed(1) + '" r="1.5" fill="rgba(255,255,255,.75)"/></g>';
+    }
+    $("jq-balls").innerHTML = html;
+    lastBalls = k;
+    var done = answeredCount() === QUESTIONS.length || session.finished;
+    $("jq-star").classList.toggle("lit", !!done);
+    $("jq-tree-cap").textContent = done ? t("treeDone") : fmt(t("treeCap"), { k: k });
+  }
+
   function show(id) {
     ["jq-loading", "jq-start", "jq-game", "jq-end"].forEach(function (s) { $(s).classList.toggle("jq-hidden", s !== id); });
-    setTimeout(sizeSnow, 0);
+    if (id !== "jq-game") renderLights(1);
+    setTimeout(sizeCanvases, 0);
   }
-  function score() { var s = 0; for (var k in session.answered) if (session.answered[k].correct) s++; return s; }
+  function correctCount() { var s = 0; for (var k in session.answered) if (session.answered[k].correct) s++; return s; }
+  function goldenBonus() { var g = session.answered[session.golden]; return g && g.correct ? 1 : 0; }
+  function score() { return correctCount() + goldenBonus() + (session.nisse || 0); }
   function answeredCount() { return Object.keys(session.answered).length; }
   function startError(msg) { var e = $("jq-start-error"); e.textContent = msg || ""; e.classList.toggle("jq-hidden", !msg); }
   function optionText(q, code) { for (var i = 0; i < q.options.length; i++) if (q.options[i].code === code) return q.options[i][lang]; return ""; }
 
+  function renderWinners() {
+    Array.prototype.forEach.call(document.querySelectorAll("#jq-hof li"), function (li) {
+      var y = +li.getAttribute("data-year");
+      var key = y === CURRENT_YEAR ? "winThis" : y === CURRENT_YEAR - 1 ? "winLast" : "winOld";
+      li.querySelector(".jq-wlabel").textContent = fmt(t(key), { y: y });
+    });
+  }
+
   function setLang(l) {
     lang = l === "en" ? "en" : "nb";
     store(LANG_KEY, lang);
-    document.documentElement.lang = lang === "en" ? "en" : "nb";
+    document.documentElement.lang = lang;
     document.title = t("title");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = String(t(el.getAttribute("data-t"))).replace("{n}", QUESTIONS.length); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = fmt(t(el.getAttribute("data-t")), { n: QUESTIONS.length }); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-ph]"), function (el) { el.placeholder = t(el.getAttribute("data-ph")); });
-    Array.prototype.forEach.call(document.querySelectorAll(".jq-lang button"), function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === lang); });
+    Array.prototype.forEach.call(document.querySelectorAll(".jq-topbar button[data-lang]"), function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === lang); });
+    renderSound();
+    renderWinners();
+    buildRoute();
+    santaTick();
     if (startBusy) $("jq-go").textContent = t("wait");
     startError("");
-    if (session && !$("jq-game").classList.contains("jq-hidden")) { renderBar(); renderGrid(); }
+    if (session && !$("jq-game").classList.contains("jq-hidden")) { renderBar(); renderGrid(); renderTree(); }
     if (current && $("jq-modal").classList.contains("open")) renderModal();
     if (endState) renderEnd();
   }
-  Array.prototype.forEach.call(document.querySelectorAll(".jq-lang button"), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll(".jq-topbar button[data-lang]"), function (b) {
     b.onclick = function () { setLang(b.getAttribute("data-lang")); };
   });
 
@@ -341,19 +736,27 @@
   }
   function beginSession(res) {
     session = res;
+    session.nisse = res.nisse || 0;
     ensureLayout(res.token);
-    if (res.finished) return endScreen({ kind: "thanks", score: res.score, total: res.total });
+    if (res.finished) {
+      var c = res.correct !== null && res.correct !== undefined ? res.correct : res.score;
+      return endScreen({ kind: "thanks", score: res.score, correct: c, bonus: res.score - c, total: res.total });
+    }
+    lastScore = score(); lastBalls = score();
     endState = null;
-    show("jq-game"); renderBar(); renderGrid();
+    show("jq-game"); renderBar(); renderGrid(); renderTree();
+    scheduleNisse(true);
   }
 
   $("jq-go").onclick = function () {
     var btn = $("jq-go");
+    ctx();
     startBusy = true; btn.disabled = true; btn.textContent = t("wait");
     startError("");
     api("/api/start", { name: $("jq-name").value, contact: $("jq-contact").value, consent: $("jq-consent").checked })
       .then(function (res) {
         if (!res.ok) { startError(res.message); return; }
+        play("open");
         beginSession(res);
       })
       .catch(function () { startError(t("noConnStart")); })
@@ -361,20 +764,33 @@
   };
 
   function renderBar() {
+    var s = score();
     $("jq-bar").innerHTML =
-      '<div class="jq-score">' + esc(session.name) + '</div>' +
-      '<div class="jq-score">' + t("points") + '<span>' + score() + '</span></div>' +
-      '<div class="jq-score">' + t("opened") + '<span>' + answeredCount() + ' ' + t("of") + ' ' + QUESTIONS.length + '</span></div>';
+      '<div class="jq-score">🎄 ' + esc(session.name) + '</div>' +
+      '<div class="jq-score' + (s > lastScore ? " bump" : "") + '">⭐ ' + t("points") + '<span>' + s + '</span></div>' +
+      '<div class="jq-score">🚪 ' + t("opened") + '<span>' + answeredCount() + ' ' + t("of") + ' ' + QUESTIONS.length + '</span></div>' +
+      (session.nisse ? '<div class="jq-score">🎅 ' + t("caughtPill") + '<span>' + session.nisse + ' / ' + (session.nisse_max || 3) + '</span></div>' : "");
+    lastScore = s;
+    renderLights(answeredCount() / QUESTIONS.length);
   }
   function renderGrid() {
     $("jq-grid").innerHTML = local.grid.map(function (n) {
-      var qid = local.doors[n], q = QBYID[qid], st = session.answered[qid];
-      if (st) return '<button class="jq-door ' + (st.correct ? "right" : "wrong") + '" disabled><span class="jq-mark">' + (st.correct ? "✓" : "✗") + '</span>' + t("door") + ' ' + (n + 1) + '</button>';
-      return '<button class="jq-door c' + (n % 3) + '" data-n="' + n + '" aria-label="' + t("door") + ' ' + (n + 1) + ', ' + lvlName(q.lvl) + '">' + (n + 1) +
-        '<span class="jq-stars">' + STARS[q.lvl] + '</span></button>';
+      var qid = local.doors[n], q = QBYID[qid], st = session.answered[qid], gold = qid === session.golden;
+      var flag = q.sa ? '<span class="jq-flag" aria-hidden="true">🇿🇦</span>' : "";
+      var motif = q.theme === "songdalen" ? '<span class="jq-motif oak"></span>' : q.sa ? '<span class="jq-motif sun"></span>' : "";
+      if (st) return '<button class="jq-door ' + (st.correct ? "right" : "wrong") + '" disabled>' + flag + '<span class="jq-mark">' + (gold && st.correct ? "🌟" : st.correct ? "🎁" : "❄️") + '</span>' + t("door") + ' ' + (n + 1) + '</button>';
+      var cls = gold ? "golden" : "c" + (n % 3) + (n % 5 === 2 ? " gift" : "");
+      return '<button class="jq-door ' + cls + '" data-n="' + n + '" aria-label="' + t("door") + ' ' + (n + 1) + ', ' + lvlName(q.lvl) + (q.sa ? ", " + t("legendSa") : "") + '">' + motif + flag +
+        (gold ? '<span class="jq-spark" aria-hidden="true">✨</span>' : "") +
+        '<span class="jq-num">' + (n + 1) + '</span><span class="jq-stars">' + STARS[q.lvl] + '</span></button>';
     }).join("");
     Array.prototype.forEach.call($("jq-grid").querySelectorAll("button[data-n]"), function (b) {
-      b.onclick = function () { openDoor(+b.getAttribute("data-n")); };
+      b.onclick = function () {
+        if (b.classList.contains("opening")) return;
+        ctx(); play("open");
+        b.classList.add("opening");
+        setTimeout(function () { openDoor(+b.getAttribute("data-n")); b.classList.remove("opening"); }, 300);
+      };
     });
   }
   function feedback(kind, html) {
@@ -388,8 +804,10 @@
     $("jq-modal").classList.add("open");
   }
   function renderModal() {
-    var q = current.q, st = session.answered[q.id];
-    $("jq-cat").textContent = q.cat[lang];
+    var q = current.q, st = session.answered[q.id], gold = q.id === session.golden;
+    $("jq-qcard").classList.toggle("sa", !!q.sa);
+    $("jq-qcard").classList.toggle("golden", gold);
+    $("jq-cat").textContent = (q.sa ? "🇿🇦 " : q.theme === "songdalen" ? "🍂 " : "") + q.cat[lang];
     $("jq-meta").textContent = t("door") + " " + (current.n + 1) + " · " + STARS[q.lvl] + " " + lvlName(q.lvl);
     $("jq-question").textContent = q.q[lang];
     $("jq-opts").innerHTML = q.options.map(function (o, i) {
@@ -402,7 +820,8 @@
     if (st) {
       var pool = st.correct ? (q.sa ? t("saR") : t("rightR")) : t("wrongR");
       var line = pool[(st.r || 0) % pool.length];
-      feedback(st.correct ? "ok" : "no", "<strong>" + esc(line) + (st.correct ? "" : " " + t("answerIs") + esc(optionText(q, st.answer))) + "</strong>" + esc(st.fact[lang]));
+      feedback(st.correct ? "ok" : "no", "<strong>" + esc(line) + (st.correct && gold ? esc(t("goldenBonus")) : "") +
+        (st.correct ? "" : " " + t("answerIs") + esc(optionText(q, st.answer))) + "</strong>" + esc(st.fact[lang]));
       $("jq-close").classList.remove("jq-hidden");
     } else if (current.busy) {
       feedback("wait", "<strong>" + t("checking") + "</strong>");
@@ -429,8 +848,10 @@
         } else {
           session.answered[res.qid] = { choice: res.choice, correct: res.correct, answer: res.answer, fact: res.fact, r: Math.floor(Math.random() * 100) };
           streak = res.correct ? streak + 1 : 0;
+          buzz(res.correct ? 40 : [70, 50, 70]);
+          if (res.correct && (streak === 3 || streak === 5 || streak === 10)) { toast(t("streak" + streak), true); play("jingle"); }
+          else play(res.correct ? "right" : "wrong");
           if (res.correct && current === req) confetti();
-          if (res.correct && (streak === 3 || streak === 5 || streak === 10)) toast(t("streak" + streak), true);
         }
         if (current === req) { renderModal(); if (res.ok) $("jq-close").focus(); }
       })
@@ -443,15 +864,52 @@
   $("jq-close").onclick = function () {
     $("jq-modal").classList.remove("open");
     current = null;
-    renderBar(); renderGrid();
+    renderBar(); renderGrid(); renderTree();
     milestone(answeredCount());
-    if (answeredCount() === QUESTIONS.length) setTimeout(finishFlow, 300);
+    if (answeredCount() === QUESTIONS.length) setTimeout(finishFlow, 900);
   };
   $("jq-finish").onclick = function () {
     var left = QUESTIONS.length - answeredCount();
     if (left > 0 && !window.confirm(t("confirmLeft").replace("{n}", left))) return;
     finishFlow();
   };
+
+  /* The peeking nisse: appears now and then behind an unopened door. */
+  function scheduleNisse(first) {
+    clearTimeout(nisseTimer);
+    if (!session || session.finished || (session.nisse || 0) >= (session.nisse_max || 3)) return;
+    var wait = first ? 20000 + Math.random() * 25000 : 40000 + Math.random() * 50000;
+    nisseTimer = setTimeout(peekNisse, wait);
+  }
+  function peekNisse() {
+    if ($("jq-game").classList.contains("jq-hidden") || $("jq-modal").classList.contains("open") || document.hidden) {
+      nisseTimer = setTimeout(peekNisse, 8000); return;
+    }
+    var doors = $("jq-grid").querySelectorAll("button[data-n]");
+    if (!doors.length) return;
+    var door = doors[Math.floor(Math.random() * doors.length)];
+    var n = document.createElement("span");
+    n.className = "jq-peek"; n.textContent = "🎅"; n.setAttribute("role", "button"); n.setAttribute("aria-label", t("legendNisse"));
+    n.onclick = function (e) { e.stopPropagation(); e.preventDefault(); catchNisse(n); };
+    door.appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.remove(); }, 4900);
+    scheduleNisse(false);
+  }
+  function catchNisse(el) {
+    if (el.dataset.caught) return;
+    el.dataset.caught = "1";
+    el.remove();
+    api("/api/nisse", { token: session.token })
+      .then(function (res) {
+        if (!res.ok) { toast(res.message, false); return; }
+        session.nisse = res.nisse;
+        toast(fmt(t("caught"), { c: res.nisse, m: res.nisse_max }), true);
+        play("nisse"); buzz([30, 40, 30, 40, 60]);
+        renderBar(); renderTree();
+        if (res.nisse >= res.nisse_max) clearTimeout(nisseTimer);
+      })
+      .catch(function () {});
+  }
 
   function toast(msg, gold) {
     var el = $("jq-toast");
@@ -468,11 +926,11 @@
     else if (n === Math.round(total / 2)) key = "msHalf";
     else if (n === Math.round(total * 3 / 4)) key = "msThree";
     else if (n === total - 1) key = "msLast";
-    if (key) toast(t(key), false);
+    if (key) { toast(t(key), false); play("milestone"); }
   }
   function confetti() {
-    var card = document.querySelector(".jq-q"), colors = ["#b3202a", "#1f5c3a", "#d4a017", "#ffffff"];
-    for (var i = 0; i < 26; i++) {
+    var card = $("jq-qcard"), colors = ["#b3202a", "#1f5c3a", "#d4a017", "#4aa3e8", "#ffffff"];
+    for (var i = 0; i < 30; i++) {
       var c = document.createElement("span");
       c.className = "jq-confetti";
       c.style.left = Math.random() * 100 + "%";
@@ -482,34 +940,204 @@
       setTimeout(function (el) { return function () { el.remove(); }; }(c), 1700);
     }
   }
+
   function endScreen(state) { endState = state; show("jq-end"); renderEnd(); }
   function renderEnd() {
-    var s = endState, title = "", big = "", text = "", retry = false;
-    if (s.kind === "thanks") { title = t("thanks"); big = s.score + " / " + s.total; text = t("thanksText"); }
+    var s = endState, title = "", big = "", text = "", brk = "", retry = false;
+    if (s.kind === "thanks") {
+      title = t("thanks"); big = s.score + " " + t("pts"); text = t("thanksText");
+      brk = fmt(t("breakdown"), { c: s.correct, n: s.total, b: s.bonus });
+    }
     else if (s.kind === "sending") { title = t("sending"); text = t("sendingText"); }
     else if (s.kind === "error") { title = t("error"); text = s.message || t("notSentText"); retry = true; }
     else if (s.kind === "noconn") { title = t("noConn"); text = t("notSentText"); retry = true; }
     else if (s.kind === "closed") { title = t("closedTitle"); text = t("closedText"); }
     $("jq-end-title").textContent = title;
     $("jq-end-score").textContent = big;
+    $("jq-end-breakdown").textContent = brk;
     $("jq-end-text").textContent = text;
     $("jq-retry").classList.toggle("jq-hidden", !retry);
   }
   function finishFlow() {
+    clearTimeout(nisseTimer);
     endScreen({ kind: "sending" });
     api("/api/finish", { token: session.token })
       .then(function (res) {
-        if (res.ok) endScreen({ kind: "thanks", score: res.score, total: res.total });
+        if (res.ok) {
+          session.finished = true;
+          endScreen({ kind: "thanks", score: res.score, correct: res.correct, bonus: res.bonus, total: res.total });
+          play("jingle"); fireworks(5000);
+        }
         else endScreen({ kind: "error", message: res.message });
       })
       .catch(function () { endScreen({ kind: "noconn" }); });
   }
   $("jq-retry").onclick = finishFlow;
 
+  /* Santa tracker */
+  function routeTimes(year) {
+    return ROUTE.map(function (r) {
+      var next = r[2].charAt(0) === "+", hhmm = next ? r[2].slice(1) : r[2];
+      return osloDec(year, next ? 25 : 24, hhmm);
+    });
+  }
+  function buildRoute() {
+    $("jq-route-line").innerHTML = ROUTE.map(function (r, i) {
+      var next = r[2].charAt(0) === "+";
+      var label = (lang === "en" ? r[1] : r[0]) + (i === NODELAND ? " 🏠" : r[0] === "Cape Town" || r[0] === "Johannesburg" ? " 🇿🇦" : "");
+      return '<div class="jq-stop' + (i === NODELAND ? " home" : "") + '" data-i="' + i + '"><i></i><b>' + esc(label) + '</b><small>' + (next ? r[2].slice(1) + " (" + t("nextDay") + ")" : r[2]) + '</small></div>';
+    }).join("") + '<span class="jq-sleigh" id="jq-sleigh">🛷</span>';
+  }
+  function duration(ms, withSeconds) {
+    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    if (withSeconds) return fmt(t("cdFmt"), { d: d, h: h, m: m, s: s % 60 });
+    return (h ? h + (lang === "en" ? " h " : " t ") : "") + m + " min";
+  }
+  var lastSleighStop = -1;
+  function santaTick() {
+    var ms = nowMs(), p = osloParts(ms), year = p.year;
+    var times = routeTimes(year), start = times[0], end = times[times.length - 1];
+    var status = "", count = "", sub = "", gifts = "", pos = 0, here = -1, done = -1;
+    if (ms < start) {
+      var dayIdx = p.month === 12 ? p.day : 0;
+      count = t("cdPrefix") + " " + duration(start - ms, true);
+      if (p.month === 12 && p.day === 24) status = t("morning");
+      else if (p.month === 12) status = t("elves")[(dayIdx - 1) % t("elves").length];
+      else status = t("preSeason");
+    } else if (ms >= end) {
+      status = t("sleeping"); pos = ROUTE.length - 1; done = ROUTE.length - 1;
+      gifts = fmt(t("gifts"), { g: "2 400 000 000" });
+    } else {
+      for (var i = 0; i < times.length - 1; i++) if (ms >= times[i] && ms < times[i + 1]) break;
+      done = i;
+      var visitEnd = times[i] + VISIT_MINUTES * 60000;
+      var a = lang === "en" ? ROUTE[i][1] : ROUTE[i][0], b = lang === "en" ? ROUTE[i + 1][1] : ROUTE[i + 1][0];
+      if (ms < visitEnd) { here = i; pos = i; status = i === NODELAND ? t("atHome") : fmt(t("visiting"), { a: a }); }
+      else { pos = i + (ms - visitEnd) / (times[i + 1] - visitEnd); status = fmt(t("flying"), { a: a, b: b }); }
+      if (ms < times[NODELAND]) sub = fmt(t("toNodeland"), { t: duration(times[NODELAND] - ms, false) });
+      else if (here !== NODELAND) sub = t("beenHere");
+      var frac = (ms - start) / (end - start);
+      gifts = fmt(t("gifts"), { g: Math.floor(frac * 2400000000).toLocaleString(lang === "en" ? "en-GB" : "nb-NO") });
+    }
+    $("jq-santa-status").textContent = status;
+    $("jq-santa-count").textContent = count;
+    $("jq-santa-sub").textContent = sub;
+    $("jq-santa-gifts").textContent = gifts;
+    var stops = $("jq-route-line").querySelectorAll(".jq-stop");
+    Array.prototype.forEach.call(stops, function (s, i) {
+      s.classList.toggle("done", i <= done && i !== here);
+      s.classList.toggle("here", i === here);
+    });
+    var sleigh = $("jq-sleigh");
+    if (sleigh && stops.length) {
+      var w = stops[0].offsetWidth || 84, x = pos * w + w / 2;
+      sleigh.style.left = x + "px";
+      var stopIdx = Math.floor(pos);
+      if (stopIdx !== lastSleighStop) {
+        lastSleighStop = stopIdx;
+        var box = $("jq-route");
+        box.scrollLeft = Math.max(0, x - box.clientWidth / 2);
+      }
+    }
+  }
+
+  /* Snow: swirls away from the pointer, piles up at the bottom, and bursts when tapped. */
+  var cv = $("jq-snow"), sctx = cv.getContext("2d"), fx = $("jq-fx"), fctx = fx.getContext("2d");
+  var flakes = [], bursts = [], PILE_COLS = 80, pile = new Array(PILE_COLS).fill(0), pointer = null;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeCanvases() {
+    var w = $("jq").clientWidth, h = $("jq").clientHeight;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; fx.width = w; fx.height = h; }
+  }
+  sizeCanvases(); window.addEventListener("resize", sizeCanvases);
+  setInterval(sizeCanvases, 1500);
+  for (var i = 0; i < 110; i++) flakes.push({ x: Math.random(), y: Math.random(), vx: 0, r: 1 + Math.random() * 2.8, s: .25 + Math.random() * .6, d: Math.random() * 6, c: i % 3 });
+  $("jq").addEventListener("pointermove", function (e) { var r = $("jq").getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top, t: Date.now() }; });
+  $("jq").addEventListener("pointerleave", function () { pointer = null; });
+  $("jq").addEventListener("click", function (e) {
+    if (e.target.closest("button, input, label, a, .jq-card, .jq-modal, .jq-peek")) return;
+    var r = $("jq").getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (var i = 0; i < 26; i++) {
+      var ang = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3.5;
+      bursts.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1, life: 1, r: 1.5 + Math.random() * 2.5 });
+    }
+    if (!muted) { try { bell(1568 + Math.random() * 400, 0, 0.35, 0.06); } catch (er) {} }
+  });
+  (function tick() {
+    var W = cv.width, H = cv.height, night = $("jq").classList.contains("night");
+    sctx.clearRect(0, 0, W, H);
+    var colW = W / PILE_COLS;
+    flakes.forEach(function (f) {
+      if (!reduce) {
+        f.y += f.s / H * 2; f.d += .01;
+        var px = f.x * W + Math.sin(f.d) * 12, py = f.y * H;
+        if (pointer && Date.now() - pointer.t < 1500) {
+          var dx = px - pointer.x, dy = py - pointer.y, dist = Math.hypot(dx, dy);
+          if (dist < 90 && dist > 0.1) { f.vx += dx / dist * (90 - dist) / 90 * 0.0009; f.y += dy / dist * (90 - dist) / 90 * 0.0015; }
+        }
+        f.x += f.vx; f.vx *= 0.94;
+        if (f.x < 0) f.x += 1; if (f.x > 1) f.x -= 1;
+        var col = Math.min(PILE_COLS - 1, Math.max(0, Math.floor(px / colW)));
+        if (py > H - 20 - pile[col]) {
+          if (pile[col] < 34) { pile[col] += 0.35; if (col > 0) pile[col - 1] += 0.12; if (col < PILE_COLS - 1) pile[col + 1] += 0.12; }
+          f.y = 0; f.x = Math.random();
+        }
+      }
+      sctx.fillStyle = night ? "rgba(255,255,255," + (0.55 + f.c * 0.15) + ")" : f.c === 0 ? "rgba(179,32,42,.13)" : f.c === 1 ? "rgba(212,160,23,.18)" : "rgba(31,92,58,.10)";
+      sctx.beginPath(); sctx.arc(f.x * W + Math.sin(f.d) * 12, f.y * H, f.r, 0, Math.PI * 2); sctx.fill();
+    });
+    sctx.fillStyle = "#ffffff";
+    sctx.beginPath(); sctx.moveTo(0, H);
+    for (var c = 0; c < PILE_COLS; c++) sctx.lineTo(c * colW + colW / 2, H - 20 - pile[c]);
+    sctx.lineTo(W, H); sctx.closePath(); sctx.fill();
+    for (var b = bursts.length - 1; b >= 0; b--) {
+      var p = bursts[b];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= 0.02;
+      if (p.life <= 0) { bursts.splice(b, 1); continue; }
+      sctx.fillStyle = night ? "rgba(255,255,255," + p.life + ")" : "rgba(170,200,230," + p.life + ")";
+      sctx.beginPath(); sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); sctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* Fireworks on the score screen */
+  var sparks = [], fxUntil = 0, fxRunning = false;
+  function fireworks(ms) {
+    if (reduce) return;
+    fxUntil = Date.now() + ms;
+    if (!fxRunning) { fxRunning = true; fxLoop(); }
+  }
+  function launch() {
+    var W = fx.width, card = $("jq-end").getBoundingClientRect(), r = $("jq").getBoundingClientRect();
+    var x = card.left - r.left + Math.random() * card.width, y = card.top - r.top + Math.random() * Math.min(260, card.height);
+    var hue = Math.floor(Math.random() * 360), n = 46;
+    for (var i = 0; i < n; i++) {
+      var ang = (i / n) * Math.PI * 2, sp = 1.5 + Math.random() * 3;
+      sparks.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, hue: hue + Math.random() * 30 });
+    }
+    play("boom");
+  }
+  function fxLoop() {
+    fctx.clearRect(0, 0, fx.width, fx.height);
+    if (Date.now() < fxUntil && Math.random() < 0.06) launch();
+    for (var i = sparks.length - 1; i >= 0; i--) {
+      var s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += 0.05; s.vx *= 0.985; s.life -= 0.013;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      fctx.fillStyle = "hsla(" + s.hue + ",95%,60%," + s.life + ")";
+      fctx.beginPath(); fctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2); fctx.fill();
+    }
+    if (Date.now() < fxUntil || sparks.length) requestAnimationFrame(fxLoop);
+    else { fxRunning = false; fctx.clearRect(0, 0, fx.width, fx.height); }
+  }
+
   function boot() {
+    buildLights();
+    updateNight(); setInterval(updateNight, 60000);
     var saved = read(LANG_KEY);
     var browser = (navigator.language || "").toLowerCase();
     setLang(saved || (browser.indexOf("en") === 0 ? "en" : "nb"));
+    setInterval(santaTick, 1000);
     if (CLOSED) return endScreen({ kind: "closed" });
     local = loadLocal();
     if (!local || !local.token) return show("jq-start");
@@ -517,21 +1145,6 @@
       .then(function (res) { if (res.ok) beginSession(res); else show("jq-start"); })
       .catch(function () { show("jq-start"); });
   }
-
-  var cv = $("jq-snow"), ctx = cv.getContext("2d"), flakes = [];
-  function sizeSnow() { cv.width = $("jq").clientWidth; cv.height = $("jq").clientHeight; }
-  sizeSnow(); window.addEventListener("resize", sizeSnow);
-  for (var i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5, s: .2 + Math.random() * .6, d: Math.random() * 6 });
-  (function tick() {
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = "rgba(179,32,42,.14)";
-    flakes.forEach(function (f) {
-      f.y += f.s / cv.height * 2; f.d += .01;
-      if (f.y > 1) { f.y = 0; f.x = Math.random(); }
-      ctx.beginPath(); ctx.arc(f.x * cv.width + Math.sin(f.d) * 12, f.y * cv.height, f.r, 0, Math.PI * 2); ctx.fill();
-    });
-    requestAnimationFrame(tick);
-  })();
 
   boot();
 })();
